@@ -5021,9 +5021,10 @@ var FIELDS = ['序号','当前位置','公用个人','责任人','资产编号',
 // 搜索范围排除「本地密码」：避免用常见字符串（如 123）就能反查出哪些机器用了弱口令
 var SEARCH_FIELDS = FIELDS.filter(function(f){ return f !== '本地密码'; });
 var LOGIN_USER = null;
-// pageSize=-1 表示全部显示（不分页）；记住用户上次选择的每页条数
+// pageSize=-1 表示全部显示（不分页）；默认每页10条，记住用户上次选择的每页条数
 var _savedSize = parseInt(localStorage.getItem('ledger_page_size'));
-var editingId = null, currentPage = 1, pageSize = isNaN(_savedSize) ? -1 : _savedSize, confirmCb = null, searchTimer = null, filterMode = '', sortField = '', sortDir = 1, currentDeptPrefix = '';
+var _initSize = (isNaN(_savedSize) || _savedSize < 0) ? 10 : _savedSize; // 旧默认(-1/全部)与无记忆统一回落到10条
+var editingId = null, currentPage = 1, pageSize = _initSize, confirmCb = null, searchTimer = null, filterMode = '', sortField = '', sortDir = 1, currentDeptPrefix = '';
 var opLogs = JSON.parse(localStorage.getItem('ledger_op_logs') || '[]');
 var clientIP = '';
 
@@ -5902,11 +5903,13 @@ function render() {
     ? ('共 <strong>'+total+'</strong> 台电脑，第 '+currentPage+'/'+totalPages+' 页')
     : ('共 <strong>'+total+'</strong> 台电脑，全部显示');
   pag.innerHTML = '<div class="pagination-info">'+pageInfo+' &nbsp; 每页 <select onchange="changePageSize(this.value)">'+
-    '<option value="-1"'+(pageSize<0?' selected':'')+'>全部</option>'+
+    '<option value="10"'+(pageSize===10?' selected':'')+'>10条</option>'+
+    '<option value="20"'+(pageSize===20?' selected':'')+'>20条</option>'+
     '<option value="50"'+(pageSize===50?' selected':'')+'>50条</option>'+
     '<option value="100"'+(pageSize===100?' selected':'')+'>100条</option>'+
     '<option value="200"'+(pageSize===200?' selected':'')+'>200条</option>'+
     '<option value="500"'+(pageSize===500?' selected':'')+'>500条</option>'+
+    '<option value="-1"'+(pageSize<0?' selected':'')+'>全部</option>'+
     '</select></div>' + (pageSize > 0 ? '<div class="pagination-btns">'+ph+'</div>' : '');
 }
 
