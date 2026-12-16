@@ -478,7 +478,7 @@ a:hover{color:var(--primary-600)}
 <div class="form-group"><label>使用年限</label><input name="使用年限" class="mono"></div>
 <div class="form-group"><label>本地账号</label><input name="本地账号"></div>
 <div class="form-group"><label>本地密码</label><input name="本地密码"></div>
-<div class="form-group"><label>分类</label><select name="分类"><option value="">请选择</option><option value="台式">台式</option><option value="笔记本">笔记本</option><option value="一体机">一体机</option><option value="sruface">Surface</option></select></div>
+<div class="form-group"><label>分类</label><select name="分类"><option value="">请选择</option><option value="台式">台式</option><option value="笔记本">笔记本</option><option value="一体机">一体机</option><option value="平板">平板</option></select></div>
 <div class="form-group"><label>可访问外网</label><select name="可访问外网"><option value="">请选择</option><option value="是">是</option><option value="否">否</option></select></div>
 <div class="form-group"><label>CPU</label><input name="CPU"></div>
 <div class="form-group"><label>内存</label><input name="内存"></div>
@@ -742,7 +742,7 @@ a:hover{color:var(--primary-600)}
     "使用年限": "7",
     "本地账号": "fsg",
     "本地密码": "wf1234",
-    "分类": "sruface",
+    "分类": "平板",
     "可访问外网": "否",
     "CPU": "i5-8350",
     "内存": "8G",
@@ -769,7 +769,7 @@ a:hover{color:var(--primary-600)}
     "使用年限": "7",
     "本地账号": "fsg",
     "本地密码": "wf1234",
-    "分类": "sruface",
+    "分类": "平板",
     "可访问外网": "否",
     "CPU": "i5-8350",
     "内存": "8G",
@@ -796,7 +796,7 @@ a:hover{color:var(--primary-600)}
     "使用年限": "7",
     "本地账号": "fsg",
     "本地密码": "wf1234",
-    "分类": "sruface",
+    "分类": "平板",
     "可访问外网": "否",
     "CPU": "i5-8350",
     "内存": "8G",
@@ -823,7 +823,7 @@ a:hover{color:var(--primary-600)}
     "使用年限": "7",
     "本地账号": "fsg",
     "本地密码": "wf1234",
-    "分类": "sruface",
+    "分类": "平板",
     "可访问外网": "否",
     "CPU": "i5-8350",
     "内存": "8G",
@@ -5103,6 +5103,9 @@ function ensureUid(r) {
   if(!r['_uid']) {
     r['_uid'] = r['资产编号'] ? ('U_' + r['资产编号']) : ('N_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8));
   }
+  // 历史分类值归一化为「平板」：sruface 为旧拼写、Surface 为旧显示值，
+  // 确保所有数据入口（内嵌/缓存/云端/导入）导出的分类列都是「平板」
+  if(r['分类']==='sruface' || r['分类']==='Surface') r['分类']='平板';
   return r;
 }
 function ensureUids(arr){ if(Array.isArray(arr)) arr.forEach(ensureUid); return arr; }
@@ -5694,7 +5697,7 @@ function updateStats() {
     if(!mainDept) mainDept = '未分配';
     depts[mainDept] = (depts[mainDept]||0)+1;
     var cat = r['分类']||'其他';
-    if(cat==='sruface') cat='Surface';
+    if(cat==='sruface'||cat==='Surface') cat='平板';
     catCounts[cat] = (catCounts[cat]||0)+1;
   });
 
@@ -5839,7 +5842,7 @@ function render() {
       var years = calcYears(r);
       var cat = r['分类']||'';
       var catCls = cat==='台式'?'desktop':cat==='笔记本'?'laptop':cat==='一体机'?'aio':'surface';
-      var catLabel = cat==='sruface'?'Surface':cat||'-';
+      var catLabel = (cat==='sruface'||cat==='Surface')?'平板':cat||'-';
       var domain = r['是否加域']==='是'?'active':'pending';
       var domainLabel = r['是否加域']==='是'?'是':'否';
       var st = getStatus(r);
