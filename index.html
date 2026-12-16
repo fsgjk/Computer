@@ -302,6 +302,55 @@ a:hover{color:var(--primary-600)}
 .tp-bi-item i{display:inline-block;min-width:34px;font-style:normal;color:var(--neutral-400);margin-right:6px}
 .tp-bi-item b,.tp-basic-readonly b{color:var(--neutral-800);font-weight:600}
 
+/* ===== IT运维清单 ===== */
+.io-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.io-stat{background:#fff;border:0.5px solid var(--neutral-100);border-radius:var(--radius-lg);padding:14px 18px;cursor:pointer;transition:transform .15s,border-color .15s}
+.io-stat:hover{transform:translateY(-1px);border-color:var(--primary-300)}
+.io-stat.active{border-color:var(--primary-400);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+.io-stat .n{font-size:24px;font-weight:600;line-height:1.1;color:var(--neutral-800)}
+.io-stat .l{font-size:12px;color:var(--neutral-400);margin-top:5px}
+.io-quick{background:#fff;border:1px solid var(--neutral-100);border-radius:var(--radius-lg);padding:0;margin-bottom:14px;overflow:hidden}
+.io-quick-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none}
+.io-quick-head b{font-size:13px;font-weight:600;color:var(--primary-600)}
+.io-quick-head .io-fold{font-size:12px;color:var(--neutral-400)}
+.io-quick-body{display:none;padding:0 16px 16px}
+.io-quick.open .io-quick-body{display:block}
+.io-quick.open .io-fold{transform:rotate(180deg);display:inline-block}
+.io-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.io-row>label{font-size:12px;color:var(--neutral-500);width:64px;flex-shrink:0;text-align:right}
+.io-in{border:0.5px solid var(--neutral-200);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;font-family:var(--font-sans);color:var(--neutral-800);outline:none;background:#fff}
+.io-in:focus{border-color:var(--primary-400)}
+.io-in.date{width:170px}.io-in.sm{width:120px}.io-in.grow{flex:1;min-width:180px}
+.io-types{display:flex;gap:6px}
+.io-type{padding:7px 16px;border:0.5px solid var(--neutral-200);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;background:#fff;user-select:none;color:var(--neutral-600)}
+.io-type.sel-f{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.io-type.sel-r{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}
+.io-type.sel-o{background:#dcfce7;color:#15803d;border-color:#86efac}
+.io-core{background:#fffbeb;border:0.5px solid #fde68a;border-radius:var(--radius-md);padding:11px 13px;margin:10px 0}
+.io-core>label{display:block;font-size:12px;font-weight:600;color:#92400e;margin-bottom:7px}
+.io-core .req{color:var(--danger-600)}
+.io-core textarea{width:100%;border:0.5px solid #fcd34d;border-radius:var(--radius-sm);padding:9px 11px;font-size:12px;font-family:var(--font-sans);resize:vertical;min-height:60px;outline:none;background:#fff;color:var(--neutral-800)}
+.io-core textarea:focus{border-color:#f59e0b}
+.io-core .tip{font-size:11px;color:#b45309;margin-top:5px}
+.io-more{display:none;border-top:0.5px dashed var(--neutral-100);padding-top:12px;margin-top:4px}
+.io-more.open{display:block}
+.io-quick-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.io-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;white-space:nowrap}
+.io-tag.f{background:#fee2e2;color:#b91c1c}.io-tag.r{background:#dbeafe;color:#1d4ed8}.io-tag.o{background:#dcfce7;color:#15803d}
+.io-tag.h{background:#fef3c7;color:#b45309}.io-tag.m{background:var(--neutral-100);color:var(--neutral-600)}
+.io-desc{font-weight:500;color:var(--neutral-800)}
+.io-rs{font-size:11px;color:#92400e;background:#fffbeb;border-left:2px solid #fbbf24;padding:3px 8px;margin-top:5px;max-width:420px;white-space:normal;line-height:1.5;border-radius:0 4px 4px 0}
+.io-op{color:var(--primary-600);cursor:pointer;font-size:12px;margin-right:10px;white-space:nowrap}
+.io-op.del{color:var(--danger-600)}
+.io-paginate{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:11px;color:var(--neutral-400);gap:8px;flex-wrap:wrap}
+.io-pages{display:flex;gap:4px;align-items:center}
+.io-pages button{min-width:28px;height:28px;border:0.5px solid var(--neutral-100);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-size:12px;color:var(--neutral-600)}
+.io-pages button.active{background:var(--primary-400);color:#fff;border-color:var(--primary-400)}
+.io-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:12px}
+.io-detail-grid .k{color:var(--neutral-400);display:block;font-size:11px;margin-bottom:2px}
+.io-detail-grid .v{color:var(--neutral-800);word-break:break-word}
+.io-detail-grid .full{grid-column:1/-1}
+
 </style>
 </head>
 <body>
@@ -341,6 +390,7 @@ a:hover{color:var(--primary-600)}
   <nav class="sidebar-nav">
     <a class="nav-item active" data-view="ledger" onclick="switchView('ledger')" title="设备台账"><span class="nav-ico">🖥️</span><span class="nav-txt">设备台账</span></a>
     <a class="nav-item" data-view="thirdparty" onclick="switchView('thirdparty')" title="第三方系统账号管理"><span class="nav-ico">🔗</span><span class="nav-txt">第三方系统账号管理</span></a>
+    <a class="nav-item" data-view="itops" onclick="switchView('itops')" title="IT运维清单"><span class="nav-ico">📋</span><span class="nav-txt">IT运维清单</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
   <div class="sidebar-foot">v20260926f</div>
@@ -440,6 +490,115 @@ a:hover{color:var(--primary-600)}
   </div>
 </div>
 
+<!-- ===== IT运维清单 ===== -->
+<div class="content-area" id="view-itops" style="display:none">
+  <div class="io-stat-row" id="ioStatRow"></div>
+
+  <!-- 快速新增：默认收起 -->
+  <div class="io-quick" id="ioQuick">
+    <div class="io-quick-head" onclick="toggleIoQuick()"><b>⚡ 快速新增问题</b><span class="io-fold">▼ 展开 / 收起</span></div>
+    <div class="io-quick-body">
+      <div class="io-row">
+        <label>提出时间</label><input class="io-in date" id="ioTime" placeholder="如 2026/12/16 10:30">
+        <label style="width:auto">提出人</label><input class="io-in sm" id="ioPerson" list="ioPersonList" placeholder="输入或选择"><datalist id="ioPersonList"></datalist>
+        <label style="width:auto">类型</label>
+        <div class="io-types" id="ioTypes">
+          <span class="io-type sel-f" data-t="故障">故障</span>
+          <span class="io-type" data-t="需求">需求</span>
+          <span class="io-type" data-t="操作">操作</span>
+        </div>
+      </div>
+      <div class="io-row">
+        <label>总类</label>
+        <select class="io-in sm" id="ioGroup"><option>终端</option><option>系统</option><option>电子设备</option></select>
+        <label style="width:auto">分类</label><input class="io-in sm" id="ioCat" list="ioCatList" placeholder="输入或选择"><datalist id="ioCatList"></datalist>
+        <label style="width:auto">故障等级</label>
+        <select class="io-in sm" id="ioLevel"><option>中</option><option>高</option><option>低</option></select>
+      </div>
+      <div class="io-row"><label>问题描述</label><input class="io-in grow" id="ioDesc" placeholder="一句话描述遇到的问题 or 需求"></div>
+      <div class="io-core">
+        <label>🔑 问题原因 <span class="req">*</span> ＋ 处理方案 <span class="req">*</span>（核心字段，必填）</label>
+        <textarea id="ioReason" placeholder="例：主板静电导致无法开机。&#10;处理方案：拆机释放静电后恢复。"></textarea>
+        <div class="tip">此字段是运维知识沉淀的关键，保存后直接显示在列表每行，方便检索复用</div>
+      </div>
+      <div class="io-more" id="ioMore">
+        <div class="io-row">
+          <label>邮件供应商日期</label><input class="io-in sm" id="ioMailDate" placeholder="如 2025/01/09">
+          <label style="width:auto">软件单号</label><input class="io-in sm" id="ioSoftNo">
+          <label style="width:auto">工时（天）</label><input class="io-in sm" id="ioManDay">
+        </div>
+        <div class="io-row">
+          <label>响应时间（分）</label><input class="io-in sm" id="ioRespDate" placeholder="日期">
+          <label style="width:auto">响应耗时（分）</label><input class="io-in sm" id="ioRespCost">
+          <label style="width:auto">完成时间</label><input class="io-in sm" id="ioFinishDate">
+          <label style="width:auto">完成耗时（分）</label><input class="io-in sm" id="ioFinishCost">
+        </div>
+        <div class="io-row">
+          <label>是否完结</label><select class="io-in sm" id="ioDone"><option>是</option><option>否</option></select>
+          <label style="width:auto">备注</label><input class="io-in grow" id="ioRemark">
+        </div>
+      </div>
+      <div class="io-quick-foot">
+        <button class="btn btn-ghost btn-sm" onclick="toggleIoMore()" id="ioMoreBtn">更多字段 ▾</button>
+        <button class="btn btn-primary btn-sm" onclick="saveIoRecord()">💾 保存这条</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar-wrap">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="ioSearch" placeholder="搜索问题描述、原因方案、提出人、分类..." oninput="ioDebounceSearch()" aria-label="搜索运维记录">
+    </div>
+    <select id="ioFilterType" onchange="renderITOps()" aria-label="类型筛选"><option value="">全部类型</option><option>故障</option><option>需求</option><option>操作</option></select>
+    <select id="ioFilterCat" onchange="renderITOps()" aria-label="分类筛选"><option value="">全部分类</option></select>
+    <select id="ioFilterLevel" onchange="renderITOps()" aria-label="等级筛选"><option value="">全部等级</option><option>高</option><option>中</option><option>低</option></select>
+    <button class="btn btn-primary btn-sm" onclick="openIoQuickAndFocus()">+ 新增问题</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportIoCSV()">📥 导出CSV</button>
+  </div>
+  <div class="section-card" style="overflow:auto">
+    <div class="table-wrapper" id="ioTableWrap"><div style="text-align:center;padding:40px;color:var(--neutral-400)">加载中...</div></div>
+    <div class="io-paginate" id="ioPaginate"></div>
+  </div>
+</div>
+
+<!-- IT运维：详情弹窗 -->
+<div class="modal-overlay" id="ioDetailModal" role="dialog" aria-modal="true" aria-label="运维记录详情">
+<div class="modal">
+<div class="modal-header"><h3 id="ioDetailTitle">运维记录详情</h3><button class="modal-close" onclick="closeIoDetail()" aria-label="关闭">✕</button></div>
+<div class="modal-body"><div class="io-detail-grid" id="ioDetailBody"></div></div>
+<div class="modal-footer"><button class="btn btn-secondary" onclick="closeIoDetail()">关闭</button><button class="btn btn-primary" onclick="editIoFromDetail()">编辑</button></div>
+</div>
+</div>
+
+<!-- IT运维：编辑弹窗 -->
+<div class="modal-overlay" id="ioEditModal" role="dialog" aria-modal="true" aria-label="编辑运维记录">
+<div class="modal">
+<div class="modal-header"><h3 id="ioEditTitle">编辑运维记录</h3><button class="modal-close" onclick="closeIoEdit()" aria-label="关闭">✕</button></div>
+<div class="modal-body">
+<form class="form-grid" id="ioEditForm">
+  <div class="form-group"><label>提出时间</label><input name="提出时间"></div>
+  <div class="form-group"><label>提出人</label><input name="提出人"></div>
+  <div class="form-group"><label>类型</label><select name="类型"><option>故障</option><option>需求</option><option>操作</option></select></div>
+  <div class="form-group"><label>总类</label><select name="总类"><option>终端</option><option>系统</option><option>电子设备</option></select></div>
+  <div class="form-group"><label>分类</label><input name="分类"></div>
+  <div class="form-group"><label>故障等级</label><select name="故障等级"><option>高</option><option>中</option><option>低</option></select></div>
+  <div class="form-group"><label>邮件供应商日期</label><input name="邮件供应商日期"></div>
+  <div class="form-group"><label>软件单号</label><input name="软件单号"></div>
+  <div class="form-group"><label>工时（天）</label><input name="工时（天）"></div>
+  <div class="form-group"><label>响应耗时（分）</label><input name="响应耗时（分）"></div>
+  <div class="form-group"><label>完成时间</label><input name="完成时间"></div>
+  <div class="form-group"><label>完成耗时（分）</label><input name="完成耗时（分）"></div>
+  <div class="form-group"><label>是否完结</label><select name="是否完结"><option>是</option><option>否</option></select></div>
+  <div class="form-group"><label>No.</label><input name="No."></div>
+  <div class="form-group full" style="background:#fffbeb;border-radius:var(--radius-sm);padding:10px"><label style="color:#92400e;font-weight:600">🔑 问题原因＋处理方案（核心，必填）</label><textarea name="问题原因+处理方案" style="min-height:90px"></textarea></div>
+  <div class="form-group full"><label>问题描述</label><textarea name="问题描述"></textarea></div>
+  <div class="form-group full"><label>备注</label><textarea name="备注"></textarea></div>
+</form>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" onclick="closeIoEdit()">取消</button><button class="btn btn-primary" onclick="saveIoEdit()">保存</button></div>
+</div>
+</div>
 
 </div><!-- /main-col -->
 </div><!-- /app-body -->
@@ -5042,6 +5201,18 @@ var tpExpireSoon = false; // 是否按"30天内到期"筛选（顶部统计卡�
 var tpPersonEditId = null; // 当前正在编辑基本信息的人员 empId（null 表示「新增人员」向导）
 var tpModalBasic = null;   // 账号弹窗打开时携带的人员基本信息（新增向导第二步依赖它）
 var tpNewBasic = null;     // 新增向导第一步暂存的人员基本信息，待第二步生成首条账号
+// ===== IT运维清单：全局状态 =====
+var ITOPS_FIELDS = ['No.','提出人','提出时间','类型','总类','分类','问题描述','问题原因+处理方案','邮件供应商日期','软件单号','故障等级','是否完结','工时（天）','响应时间（分）','响应耗时（分）','完成时间','完成耗时（分）','备注','父记录'];
+var itops = [];            // 运维记录数组
+try { itops = JSON.parse(localStorage.getItem('ledger_itops') || '[]'); } catch(e) { itops = []; }
+var IO_SHA = null;         // 云端 itops.json 的 blob SHA
+var IO_DIRTY = false;      // 本地有改动尚未推送云端
+var ioEditingUid = null;   // 正在编辑的记录 _uid
+var ioDetailUid = null;    // 正在查看详情的记录 _uid
+var ioType = '';           // 快速新增当前选中的类型
+var ioPage = 1;
+var ioPageSize = 10;
+var ioSearchTimer = null;
 var currentView = 'ledger';
 // 第三方供应商系统的 20 个子系统（对应 Excel 第 I~AB 列）
 var TP_SUBSYSTEMS = ['勤方分科','勤方分科-身高','勤方分科-视力','勤方分科-血压','勤方分科-肺功能','勤方采血签到','勤方登记','勤方主检','勤方总控','勤方主检排班','HIS门诊/体检','HIS收费','HIS物资','导检叫号','导检总控台','PACS登记','PACS报告','PACS审核','检验','深睿'];
@@ -5650,6 +5821,7 @@ function showApp(user) {
   // 诊断：渲染后检查
   refreshLogPanel();
   loadThirdParty();   // 加载第三方系统账号管理（localStorage + 云端 thirdparty.json）
+  loadITOps();        // 加载 IT运维清单（localStorage + 同域 itops.json）
   applySidebarState();
   startAutoSync(); // 每30秒自动检查云端更新
 }
@@ -6241,7 +6413,7 @@ document.getElementById('logModal').addEventListener('click', function(e){ if(e.
 document.getElementById('tpModal').addEventListener('click', function(e){ if(e.target===this) closeTpModal(); });
 
 // ===================== 第三方系统管理模块 =====================
-// 左侧菜单视图切换：在「设备台账」与「第三方系统管理」之间切换
+// 左侧菜单视图切换：设备台账 / 第三方系统管理 / IT运维清单
 function switchView(view) {
   currentView = view;
   document.querySelectorAll('.sidebar .nav-item').forEach(function(a){ a.classList.remove('active'); });
@@ -6249,15 +6421,13 @@ function switchView(view) {
   if(nav) nav.classList.add('active');
   var ledger = document.getElementById('view-ledger');
   var tp = document.getElementById('view-thirdparty');
-  if(view === 'thirdparty') {
-    if(ledger) ledger.style.display = 'none';
-    if(tp) tp.style.display = 'block';
-    renderTpAccounts();
-  } else {
-    if(tp) tp.style.display = 'none';
-    if(ledger) ledger.style.display = 'block';
-    render();
-  }
+  var io = document.getElementById('view-itops');
+  if(ledger) ledger.style.display = (view==='ledger')?'block':'none';
+  if(tp) tp.style.display = (view==='thirdparty')?'block':'none';
+  if(io) io.style.display = (view==='itops')?'block':'none';
+  if(view === 'thirdparty') renderTpAccounts();
+  else if(view === 'itops') renderITOps();
+  else render();
 }
 
 // 登录后加载：先读本地，再与云端 thirdparty.json 合并，最后渲染
@@ -6818,6 +6988,373 @@ function syncThirdPartyToGitHub(callback) {
       } else {
         if(callback) callback(false);
       }
+    });
+}
+
+/* ===================== IT运维清单 逻辑 ===================== */
+function ioEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// 解析混杂日期为时间戳（降序用）；与生成 itops.json 的逻辑一致
+function ioParseTs(s){
+  if(!s) return 0;
+  var t = String(s).trim().replace(/：/g,':').replace(/／/g,'/').replace(/-/g,'/');
+  var m = t.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\D+(\d{1,2}):(\d{1,2}))?/);
+  if(m){
+    var y=+m[1], mo=+m[2], d=+m[3], hh=m[4]?+m[4]:0, mm=m[5]?+m[5]:0;
+    var dt = new Date(y, mo-1, d, hh, mm);
+    return isNaN(dt.getTime()) ? 0 : dt.getTime();
+  }
+  return 0;
+}
+function ioTouchTs(r){
+  if(typeof r._ts !== 'number') r._ts = ioParseTs(r['提出时间']);
+  return r;
+}
+function ioEnsureUid(r){
+  if(!r) return r;
+  if(!r._uid) r._uid = 'IT_L'+(Date.now().toString(36))+Math.random().toString(36).slice(2,6);
+  return r;
+}
+
+// 首次加载：同域 itops.json 初始化历史数据并写入 localStorage；之后以本地为准
+function loadITOps(){
+  try { itops = JSON.parse(localStorage.getItem('ledger_itops') || '[]'); } catch(e){ itops = []; }
+  itops.forEach(ioEnsureUid);
+  renderITOps();
+  // 从同域 itops.json 读取历史数据（始终可达）；与本地按 _uid 合并
+  fetch('./itops.json?t='+Date.now())
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(list){
+      if(Array.isArray(list) && list.length){
+        var before = itops.length;
+        itops = ioMerge(list);
+        try { localStorage.setItem('ledger_itops', JSON.stringify(itops)); } catch(e){}
+        if(currentView==='itops') renderITOps();
+      }
+    })
+    .catch(function(e){ /* 同域读取失败不影响本地数据 */ });
+  if(GH_TOKEN) syncIOFromCloud();
+}
+
+// 合并：以 _uid 为键，本地与云端按 _mt 大的胜出，墓碑优先
+function ioMerge(cloud){
+  var map = {};
+  itops.forEach(function(r){ ioEnsureUid(r); ioTouchTs(r); map[r._uid]=r; });
+  (cloud||[]).forEach(function(r){
+    if(!r) return;
+    ioEnsureUid(r); ioTouchTs(r);
+    var cur = map[r._uid];
+    if(!cur){ map[r._uid]=r; return; }
+    if(cur._deleted || r._deleted){ map[r._uid] = (cur._deleted||r._deleted) ? Object.assign({},cur,r,{_deleted:true}) : r; return; }
+    var cm = typeof cur._mt==='number'?cur._mt:0, tm = typeof r._mt==='number'?r._mt:0;
+    if(tm>cm) map[r._uid]=r;
+  });
+  var arr = Object.keys(map).map(function(k){ return map[k]; }).filter(function(r){ return !r._deleted; });
+  ioSort(arr);
+  return arr;
+}
+function ioSort(arr){ arr.sort(function(a,b){ return (b._ts||0)-(a._ts||0); }); return arr; }
+
+function saveITOps(){
+  ioSort(itops);
+  try { localStorage.setItem('ledger_itops', JSON.stringify(itops)); } catch(e){}
+  IO_DIRTY = true;
+  if(GH_TOKEN) syncIOToGitHub();
+}
+
+function ioGetFiltered(){
+  var q = (document.getElementById('ioSearch')||{}).value || '';
+  q = q.trim().toLowerCase();
+  var ft = (document.getElementById('ioFilterType')||{}).value || '';
+  var fc = (document.getElementById('ioFilterCat')||{}).value || '';
+  var fl = (document.getElementById('ioFilterLevel')||{}).value || '';
+  return itops.filter(function(r){
+    if(r._deleted) return false;
+    if(ft && r['类型']!==ft) return false;
+    if(fc && r['分类']!==fc) return false;
+    if(fl && r['故障等级']!==fl) return false;
+    if(q){
+      var hay = [r['问题描述'],r['问题原因+处理方案'],r['提出人'],r['分类'],r['总类'],r['No.']].join(' ').toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+}
+
+function ioUpdateFilters(){
+  var cats = {}, persons = {};
+  itops.forEach(function(r){
+    if(r['分类']) cats[r['分类']]=1;
+    if(r['提出人']) persons[r['提出人']]=1;
+  });
+  var fc = document.getElementById('ioFilterCat');
+  if(fc){
+    var cur = fc.value;
+    fc.innerHTML = '<option value="">全部分类</option>' + Object.keys(cats).sort().map(function(c){ return '<option'+((c===cur)?' selected':'')+'>'+ioEsc(c)+'</option>'; }).join('');
+  }
+  var pl = document.getElementById('ioPersonList');
+  if(pl) pl.innerHTML = Object.keys(persons).sort().map(function(p){ return '<option value="'+ioEsc(p)+'"></option>'; }).join('');
+  var cl = document.getElementById('ioCatList');
+  if(cl) cl.innerHTML = Object.keys(cats).sort().map(function(c){ return '<option value="'+ioEsc(c)+'"></option>'; }).join('');
+}
+
+function ioUpdateStats(){
+  var counts = {all:itops.length, '故障':0, '需求':0, '操作':0};
+  itops.forEach(function(r){ if(counts[r['类型']]!=null) counts[r['类型']]++; });
+  var row = document.getElementById('ioStatRow');
+  if(!row) return;
+  var items = [['all','全部记录'],['故障','故障'],['需求','需求'],['操作','操作']];
+  var cur = document.getElementById('ioFilterType').value || 'all';
+  row.innerHTML = items.map(function(it){
+    var k=it[0], label=it[1], n=counts[k]||0;
+    return '<div class="io-stat'+((cur===k)?' active':'')+'" onclick="ioStatClick(\''+k+'\')"><div class="n">'+n+'</div><div class="l">'+label+'</div></div>';
+  }).join('');
+}
+function ioStatClick(k){
+  var sel = document.getElementById('ioFilterType');
+  sel.value = (k==='all')?'':k;
+  ioPage = 1;
+  renderITOps();
+}
+
+function renderITOps(){
+  ioUpdateStats();
+  ioUpdateFilters();
+  var wrap = document.getElementById('ioTableWrap');
+  if(!wrap) return;
+  var all = ioGetFiltered();
+  var total = all.length;
+  var pages = Math.max(1, Math.ceil(total/ioPageSize));
+  if(ioPage>pages) ioPage=pages;
+  var start = (ioPage-1)*ioPageSize;
+  var page = all.slice(start, start+ioPageSize);
+  if(!total){
+    wrap.innerHTML = '<div style="padding:30px;text-align:center;color:var(--neutral-400)">暂无记录</div>';
+  } else {
+    var html = '<table class="tp-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">No.</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left;color:var(--primary-600)">提出时间 ↓</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">提出人</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">类型</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">分类</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">等级</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left;background:#fffbeb">问题描述 / 原因＋处理方案</th>'
+      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">操作</th>'
+      + '</tr></thead><tbody>';
+    page.forEach(function(r){
+      var tp = r['类型']==='故障'?'f':(r['类型']==='需求'?'r':'o');
+      var lv = r['故障等级']==='高'?'h':'m';
+      var reason = (r['问题原因+处理方案']||'').replace(/\n+/g,' ');
+      var reasonHtml = reason ? '<div class="io-rs" title="'+ioEsc(r['问题原因+处理方案'])+'">'+ioEsc(reason.length>70?reason.slice(0,70)+'…':reason)+'</div>' : '<div class="io-rs" style="color:#b91c1c">（未填写原因＋方案）</div>';
+      html += '<tr>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['No.'])+'</td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['提出时间'])+'</td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['提出人'])+'</td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><span class="io-tag '+tp+'">'+ioEsc(r['类型'])+'</span></td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['分类'])+'</td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><span class="io-tag '+lv+'">'+ioEsc(r['故障等级'])+'</span></td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);vertical-align:top"><div class="io-desc">'+ioEsc(r['问题描述'])+'</div>'+reasonHtml+'</td>'
+        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'
+          + '<span class="io-op" onclick="openIoDetail(\''+r._uid+'\')">详情</span>'
+          + '<span class="io-op" onclick="openIoEdit(\''+r._uid+'\')">编辑</span>'
+          + '<span class="io-op del" onclick="delIoRecord(\''+r._uid+'\')">删除</span>'
+        + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+  // 分页
+  var pag = document.getElementById('ioPaginate');
+  var s = Math.max(1, ioPage-3), e = Math.min(pages, s+6);
+  if(e-s<5) s = Math.max(1, e-5);
+  var ph = '<button '+(ioPage===1?'disabled':'')+' onclick="ioGoPage('+(ioPage-1)+')">◀</button>';
+  for(var i=s;i<=e;i++) ph += '<button class="'+(i===ioPage?'active':'')+'" onclick="ioGoPage('+i+')">'+i+'</button>';
+  ph += '<button '+(ioPage===pages?'disabled':'')+' onclick="ioGoPage('+(ioPage+1)+')">▶</button>';
+  pag.innerHTML = '<span>共 <strong>'+total+'</strong> 条，第 '+ioPage+'/'+pages+' 页　每页 <select class="io-in" style="padding:3px 6px" onchange="ioChangeSize(this.value)">'
+    + '<option value="10"'+(ioPageSize===10?' selected':'')+'>10条</option>'
+    + '<option value="20"'+(ioPageSize===20?' selected':'')+'>20条</option>'
+    + '<option value="50"'+(ioPageSize===50?' selected':'')+'>50条</option>'
+    + '</select></span><div class="io-pages">'+ph+'</div>';
+}
+function ioGoPage(p){ ioPage=p; renderITOps(); }
+function ioChangeSize(v){ ioPageSize=parseInt(v)||10; ioPage=1; renderITOps(); }
+function ioDebounceSearch(){ clearTimeout(ioSearchTimer); ioSearchTimer=setTimeout(function(){ ioPage=1; renderITOps(); },250); }
+
+// 快速新增：默认收起，展开/收起
+function toggleIoQuick(){ var q=document.getElementById('ioQuick'); q.classList.toggle('open'); }
+function toggleIoMore(){ var m=document.getElementById('ioMore'); m.classList.toggle('open'); document.getElementById('ioMoreBtn').textContent = m.classList.contains('open')?'收起更多字段 ▴':'更多字段 ▾'; }
+function openIoQuickAndFocus(){
+  document.getElementById('ioQuick').classList.add('open');
+  var d=document.getElementById('ioDesc'); if(d) d.focus();
+  var q=document.getElementById('view-itops'); if(q) q.scrollTop=0;
+}
+function setIoType(t, el){
+  ioType=t;
+  document.querySelectorAll('#ioTypes .io-type').forEach(function(x){ x.className='io-type'; });
+  el.className='io-type sel-'+(t==='故障'?'f':t==='需求'?'r':'o');
+}
+// 绑定类型按钮（在 DOM 就绪后执行一次）
+(function bindIoTypes(){
+  var box=document.getElementById('ioTypes');
+  if(box) box.addEventListener('click',function(e){
+    var t=e.target.closest('.io-type'); if(t) setIoType(t.getAttribute('data-t'), t);
+  });
+})();
+
+function ioNowStr(){
+  var d=new Date();
+  function p(n){ return n<10?'0'+n:''+n; }
+  return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function saveIoRecord(){
+  var reason = document.getElementById('ioReason').value.trim();
+  var desc = document.getElementById('ioDesc').value.trim();
+  if(!desc){ showToast('请填写问题描述','error'); document.getElementById('ioDesc').focus(); return; }
+  if(!reason){ showToast('问题原因＋处理方案为必填项','error'); document.getElementById('ioReason').focus(); return; }
+  var rec = {
+    'No.': 'NEW'+(Date.now()),
+    '提出人': document.getElementById('ioPerson').value.trim(),
+    '提出时间': document.getElementById('ioTime').value.trim() || ioNowStr(),
+    '类型': ioType || '故障',
+    '总类': document.getElementById('ioGroup').value,
+    '分类': document.getElementById('ioCat').value.trim(),
+    '问题描述': desc,
+    '问题原因+处理方案': reason,
+    '邮件供应商日期': document.getElementById('ioMailDate').value.trim(),
+    '软件单号': document.getElementById('ioSoftNo').value.trim(),
+    '故障等级': document.getElementById('ioLevel').value,
+    '是否完结': document.getElementById('ioDone').value,
+    '工时（天）': document.getElementById('ioManDay').value.trim(),
+    '响应时间（分）': document.getElementById('ioRespDate').value.trim(),
+    '响应耗时（分）': document.getElementById('ioRespCost').value.trim(),
+    '完成时间': document.getElementById('ioFinishDate').value.trim(),
+    '完成耗时（分）': document.getElementById('ioFinishCost').value.trim(),
+    '备注': document.getElementById('ioRemark').value.trim(),
+    '父记录': '',
+    '_mt': Date.now()
+  };
+  ioEnsureUid(rec);
+  rec._ts = ioParseTs(rec['提出时间']) || Date.now();
+  itops.unshift(rec);
+  saveITOps();
+  // 清空录入（保留时间/人员/分类便于连续录入）
+  document.getElementById('ioDesc').value='';
+  document.getElementById('ioReason').value='';
+  document.getElementById('ioSoftNo').value='';
+  document.getElementById('ioManDay').value='';
+  document.getElementById('ioRemark').value='';
+  ioPage=1;
+  renderITOps();
+  showToast('已保存','success');
+}
+
+// 详情
+function openIoDetail(uid){
+  var r = itops.find(function(x){ return x._uid===uid; });
+  if(!r) return;
+  ioDetailUid=uid;
+  document.getElementById('ioDetailTitle').textContent = '运维记录 #'+(r['No.']||'');
+  var html='';
+  ITOPS_FIELDS.forEach(function(f){
+    var v=r[f]||'';
+    var full = (f==='问题原因+处理方案'||f==='问题描述'||f==='备注');
+    html += '<div'+(full?' class="full"':'')+'><span class="k">'+ioEsc(f)+'</span><span class="v" style="white-space:pre-wrap">'+ioEsc(v)+'</span></div>';
+  });
+  document.getElementById('ioDetailBody').innerHTML=html;
+  document.getElementById('ioDetailModal').classList.add('active');
+}
+function closeIoDetail(){ document.getElementById('ioDetailModal').classList.remove('active'); ioDetailUid=null; }
+function editIoFromDetail(){ var uid=ioDetailUid; closeIoDetail(); if(uid) openIoEdit(uid); }
+
+// 编辑
+function openIoEdit(uid){
+  var r=itops.find(function(x){ return x._uid===uid; });
+  if(!r) return;
+  ioEditingUid=uid;
+  document.getElementById('ioEditTitle').textContent='编辑运维记录 #'+(r['No.']||'');
+  var form=document.getElementById('ioEditForm');
+  ITOPS_FIELDS.forEach(function(f){
+    var el=form.querySelector('[name="'+f+'"]');
+    if(el) el.value = r[f]||'';
+  });
+  document.getElementById('ioEditModal').classList.add('active');
+}
+function closeIoEdit(){ document.getElementById('ioEditModal').classList.remove('active'); ioEditingUid=null; }
+function saveIoEdit(){
+  var r=itops.find(function(x){ return x._uid===ioEditingUid; });
+  if(!r) return;
+  var form=document.getElementById('ioEditForm');
+  ITOPS_FIELDS.forEach(function(f){
+    var el=form.querySelector('[name="'+f+'"]');
+    if(el) r[f]=el.value;
+  });
+  if(!(r['问题原因+处理方案']||'').trim()){ showToast('问题原因＋处理方案为必填项','error'); return; }
+  r._ts = ioParseTs(r['提出时间']) || r._ts || 0;
+  r._mt = Date.now();
+  saveITOps();
+  closeIoEdit();
+  renderITOps();
+  showToast('已保存','success');
+}
+
+// 删除（点哪行删哪行：按 _uid 精确定位）
+function delIoRecord(uid){
+  var r=itops.find(function(x){ return x._uid===uid; });
+  if(!r) return;
+  document.getElementById('confirmMsg').textContent = '确认删除 #'+(r['No.']||'')+' '+r['问题描述']+'？';
+  confirmCb = function(){
+    var i=itops.findIndex(function(x){ return x._uid===uid; });
+    if(i>=0) itops.splice(i,1);
+    saveITOps();
+    renderITOps();
+    showToast('已删除','success');
+  };
+  document.getElementById('confirmDialog').classList.add('active');
+}
+
+// 导出 CSV（全部字段）
+function exportIoCSV(){
+  var rows=ioGetFiltered();
+  var esc=function(v){ var s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+  var csv='\uFEFF'+ITOps_FIELDS.map(esc).join(',')+'\n';
+  rows.forEach(function(r){ csv += ITOps_FIELDS.map(function(f){ return esc(r[f]); }).join(',')+'\n'; });
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='IT运维清单_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  showToast('导出 '+rows.length+' 条','success');
+}
+
+// ===== IT运维：云端同步（itops.json，复用 GH_TOKEN）=====
+function syncIOFromCloud(){
+  if(!GH_TOKEN) return;
+  fetch('https://api.github.com/repos/'+GH_REPO+'/contents/itops.json?ref=main&t='+Date.now(), {
+    headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(info){ IO_SHA=info.sha; })
+    .catch(function(e){ /* 静默 */ });
+}
+function syncIOToGitHub(callback){
+  if(!GH_TOKEN){ if(callback) callback(false); return; }
+  var b64;
+  try{ b64=utf8ToBase64(JSON.stringify(itops,null,2)); }catch(e){ if(callback) callback(false); return; }
+  var payload={message:'update itops.json',content:b64};
+  if(IO_SHA) payload.sha=IO_SHA;
+  function doPut(){
+    return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/itops.json',{
+      method:'PUT',headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(payload)
+    }).then(function(r){ if(r.status===200||r.status===201) return r.json(); if(r.status===422){ var e=new Error('conflict'); e.conflict=true; throw e; } throw new Error('HTTP '+r.status); });
+  }
+  doPut().then(function(j){ try{ IO_SHA=j.content.sha; }catch(e){} IO_DIRTY=false; if(callback) callback(true); })
+    .catch(function(err){
+      if(err&&err.conflict){
+        fetch('https://api.github.com/repos/'+GH_REPO+'/contents/itops.json?ref=main',{headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}})
+          .then(function(r){ return r.json(); })
+          .then(function(info){ IO_SHA=info.sha; try{ var cloud=JSON.parse(base64ToUtf8(info.content.replace(/\s/g,''))); if(cloud&&cloud.length) itops=ioMerge(cloud); }catch(e){} payload.content=utf8ToBase64(JSON.stringify(itops,null,2)); payload.sha=IO_SHA; return doPut(); })
+          .then(function(j){ try{ IO_SHA=j.content.sha; }catch(e){} IO_DIRTY=false; if(callback) callback(true); })
+          .catch(function(){ if(callback) callback(false); });
+      } else { if(callback) callback(false); }
     });
 }
 
