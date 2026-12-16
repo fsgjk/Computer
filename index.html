@@ -5538,7 +5538,9 @@ function render() {
       if((st === '待报废' || st === '已报废') && r['报废日期']) {
         stCell += '<div style="font-size:10px;color:var(--neutral-400);margin-top:2px">'+esc(r['报废日期'])+'</div>';
       }
-      var rid = idArg(r['序号']);
+      // 定位键用「资产编号」而非「序号」：序号可能重复（历史脏数据/墓碑残留），
+      // 用序号 find 会命中错误记录，导致"点这行删那行"。资产编号全表唯一且为合并去重键。
+      var rid = idArg(r['资产编号'] || r['序号']);
       var ops = '<button class="btn-icon" onclick="editDevice(\''+rid+'\')" title="编辑" aria-label="编辑">✏</button>';
       if(st === '待报废') {
         if(isAdmin) ops += '<button class="btn-icon" onclick="confirmScrap(\''+rid+'\')" title="确认已报废" aria-label="确认已报废">✅</button>';
@@ -5637,10 +5639,10 @@ function filterByCard(action) {
 function openModal(id) {
   if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
   editingId = id || null;
-  document.getElementById('modalTitle').textContent = id ? '编辑电脑 #'+id : '新增电脑';
+  document.getElementById('modalTitle').textContent = id ? '编辑电脑 · '+id : '新增电脑';
   document.getElementById('editForm').reset();
   if(id) {
-    var r = DATA.find(function(d){return d['序号']===id;});
+    var r = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
     if(r) {
       var form = document.getElementById('editForm');
       FIELDS.forEach(function(f){ var el = form.querySelector('[name="'+f+'"]'); if(el && r[f]!==undefined) el.value = r[f]; });
@@ -5663,11 +5665,11 @@ function saveDevice() {
   // 资产编号必须唯一：它同时是云端合并的依据，重复会导致两条记录互相覆盖
   var no = (obj['资产编号'] || '').trim();
   if(no) {
-    var dup = DATA.filter(function(d){ return !d._deleted && (d['资产编号'] || '') === no && d['序号'] !== editingId; });
+    var dup = DATA.filter(function(d){ return !d._deleted && (d['资产编号'] || '') === no && (d['资产编号']||d['序号']) !== editingId; });
     if(dup.length) { showToast('资产编号「' + no + '」已被 #' + dup[0]['序号'] + ' 占用，请核对后再保存', 'error'); return; }
   }
   if(editingId) {
-    var idx = DATA.findIndex(function(d){return d['序号']===editingId;});
+    var idx = DATA.findIndex(function(d){return (d['资产编号']||d['序号'])===editingId;});
     if(idx >= 0) {
       var old = DATA[idx];
       // 记录变更字段
@@ -5677,13 +5679,15 @@ function saveDevice() {
         var nv = (obj[f]||'').toString();
         if(ov !== nv && f !== '序号') changes.push(f + ': ' + ov + ' → ' + nv);
       });
-      var merged = {}; Object.keys(DATA[idx]).forEach(function(k){merged[k]=DATA[idx][k];}); Object.keys(obj).forEach(function(k){merged[k]=obj[k];}); merged['序号']=editingId;
+      // 序号保持不变：editingId 现在是资产编号，不能覆盖序号字段
+      var keepXu = DATA[idx]['序号'];
+      var merged = {}; Object.keys(DATA[idx]).forEach(function(k){merged[k]=DATA[idx][k];}); Object.keys(obj).forEach(function(k){merged[k]=obj[k];}); merged['序号']=keepXu;
       // 报废相关字段留空时不写入，避免给无关记录塞空字段
       ['资产状态','报废日期','报废原因'].forEach(function(f){ if(!obj[f]) delete merged[f]; });
       DATA[idx] = merged;
       touchRec(DATA[idx]);   // 打时间戳：自动同步合并时保护本次修改不被云端旧数据覆盖
       var detail = changes.length > 0 ? changes.join('; ') : '无变更';
-      addOpLog('编辑', '#'+editingId+' '+(obj['资产编号']||'')+' ('+(obj['当前位置']||'')+')', detail);
+      addOpLog('编辑', '#'+keepXu+' '+(obj['资产编号']||'')+' ('+(obj['当前位置']||'')+')', detail);
     }
   } else {
     var maxId = Math.max.apply(null, [0].concat(DATA.map(function(d){return parseInt(d['序号'])||0;})));
@@ -5702,14 +5706,14 @@ function saveDevice() {
 
 function confirmDelete(id) {
   if(!LOGIN_USER || LOGIN_USER.role !== 'admin') { showToast('仅管理员可删除', 'error'); return; }
-  var del = DATA.find(function(d){return d['序号']===id;});
-  document.getElementById('confirmMsg').textContent = '确认删除 #'+id+' '+(del?del['资产编号']:'')+' ('+(del?del['当前位置']:'')+')？';
+  var del = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
+  document.getElementById('confirmMsg').textContent = '确认删除 #'+(del?del['序号']:id)+' '+(del?del['资产编号']:'')+' ('+(del?del['当前位置']:'')+')？';
   document.getElementById('confirmDialog').classList.add('active');
   confirmCb = function() {
-    var del = DATA.find(function(d){return d['序号']===id;});
+    var del = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
     // 修复：软删除（打墓碑），保留在 DATA 中但标记为 _deleted，合并时墓碑优先，杜绝复活
     if(del) { del._deleted = true; if(!del._delTime) del._delTime = new Date().toLocaleString(); touchRec(del); }
-    addOpLog('删除', '#'+id+' '+(del?del['资产编号']:'')+' ('+(del?del['当前位置']:'')+')', 'IP:'+(del?del['IP地址']:'无')+' | '+del['分类']);
+    addOpLog('删除', '#'+(del?del['序号']:id)+' '+(del?del['资产编号']:'')+' ('+(del?del['当前位置']:'')+')', 'IP:'+(del?del['IP地址']:'无')+' | '+del['分类']);
     updateStats();
     render();
     saveDataToStorage();
@@ -5725,7 +5729,7 @@ var wasteMode = '';  // 'pending' 标记待报废 | 'confirm' 确认已报废
 var wasteId = null;
 
 function openWasteModal(id, mode) {
-  var r = DATA.find(function(d){return d['序号']===id;});
+  var r = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
   if(!r) return;
   wasteMode = mode; wasteId = id;
   document.getElementById('wasteTitle').textContent = (mode==='confirm') ? '确认已报废' : '标记待报废';
@@ -5738,7 +5742,7 @@ function openWasteModal(id, mode) {
 
 function wasteDevice(id) {
   if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
-  var r = DATA.find(function(d){return d['序号']===id;});
+  var r = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
   if(!r) return;
   if(getStatus(r) === '已报废') { showToast('该设备已报废', 'error'); return; }
   openWasteModal(id, 'pending');
@@ -5752,7 +5756,7 @@ function confirmScrap(id) {
 function closeWasteModal() { document.getElementById('wasteModal').classList.remove('active'); }
 
 function executeWaste() {
-  var r = DATA.find(function(d){return d['序号']===wasteId;});
+  var r = DATA.find(function(d){return (d['资产编号']||d['序号'])===wasteId;});
   if(!r) { closeWasteModal(); return; }
   var date = document.getElementById('wasteDate').value.trim();
   var reason = document.getElementById('wasteReason').value.trim();
@@ -5775,7 +5779,7 @@ function executeWaste() {
 
 function cancelWaste(id) {
   if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
-  var r = DATA.find(function(d){return d['序号']===id;});
+  var r = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
   if(!r) return;
   delete r['资产状态']; delete r['报废日期']; delete r['报废原因'];
   touchRec(r);
@@ -5786,7 +5790,7 @@ function cancelWaste(id) {
 
 function restoreDevice(id) {
   if(!LOGIN_USER || LOGIN_USER.role !== 'admin') { showToast('仅管理员可恢复', 'error'); return; }
-  var r = DATA.find(function(d){return d['序号']===id;});
+  var r = DATA.find(function(d){return (d['资产编号']||d['序号'])===id;});
   if(!r) return;
   delete r['资产状态']; delete r['报废日期']; delete r['报废原因'];
   touchRec(r);
