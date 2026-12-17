@@ -334,6 +334,8 @@ a:hover{color:var(--primary-600)}
 .io-core .tip{font-size:11px;color:#b45309;margin-top:5px}
 .io-more{display:none;border-top:0.5px dashed var(--neutral-100);padding-top:12px;margin-top:4px}
 .io-more.open{display:block}
+.io-auto{background:var(--neutral-50)!important;color:var(--neutral-500)!important;border-style:dashed!important;cursor:default}
+.io-auto-tag{font-size:9px;color:var(--primary-600);background:var(--primary-50);border-radius:4px;padding:1px 4px;margin-left:3px;font-weight:500}
 .io-quick-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .io-tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;white-space:nowrap}
 .io-tag.f{background:#fee2e2;color:#b91c1c}.io-tag.r{background:#dbeafe;color:#1d4ed8}.io-tag.o{background:#dcfce7;color:#15803d}
@@ -525,16 +527,16 @@ a:hover{color:var(--primary-600)}
         <div class="io-row">
           <label>邮件供应商日期</label><input class="io-in sm" id="ioMailDate" placeholder="如 2025/01/09">
           <label style="width:auto">软件单号</label><input class="io-in sm" id="ioSoftNo">
-          <label style="width:auto">工时（天）</label><input class="io-in sm" id="ioManDay">
+          <label style="width:auto">工时（天）<span class="io-auto-tag">自动</span></label><input class="io-in sm io-auto" id="ioManDay" readonly title="系统根据完成时间与响应时间自动计算">
         </div>
         <div class="io-row">
-          <label>响应时间（分）</label><input class="io-in sm" id="ioRespDate" placeholder="日期">
-          <label style="width:auto">响应耗时（分）</label><input class="io-in sm" id="ioRespCost">
-          <label style="width:auto">完成时间</label><input class="io-in sm" id="ioFinishDate">
-          <label style="width:auto">完成耗时（分）</label><input class="io-in sm" id="ioFinishCost">
+          <label>响应时间</label><input class="io-in sm" id="ioRespDate" placeholder="默认当前时间，可修改">
+          <label style="width:auto">响应耗时（分）<span class="io-auto-tag">自动</span></label><input class="io-in sm io-auto" id="ioRespCost" readonly title="响应时间 − 提出时间，系统自动计算">
+          <label style="width:auto">完成时间</label><input class="io-in sm" id="ioFinishDate" placeholder="填完成时间后自动算耗时">
+          <label style="width:auto">完成耗时（分）<span class="io-auto-tag">自动</span></label><input class="io-in sm io-auto" id="ioFinishCost" readonly title="完成时间 − 响应时间，系统自动计算">
         </div>
         <div class="io-row">
-          <label>是否完结</label><select class="io-in sm" id="ioDone"><option>是</option><option>否</option></select>
+          <label>是否完结</label><select class="io-in sm" id="ioDone"><option>否</option><option>是</option></select>
           <label style="width:auto">备注</label><input class="io-in grow" id="ioRemark">
         </div>
       </div>
@@ -577,7 +579,7 @@ a:hover{color:var(--primary-600)}
 <div class="modal-header"><h3 id="ioEditTitle">编辑运维记录</h3><button class="modal-close" onclick="closeIoEdit()" aria-label="关闭">✕</button></div>
 <div class="modal-body">
 <form class="form-grid" id="ioEditForm">
-  <div class="form-group"><label>提出时间</label><input name="提出时间"></div>
+  <div class="form-group"><label>提出时间</label><input name="提出时间" oninput="ioCalcDurations()"></div>
   <div class="form-group"><label>提出人</label><input name="提出人"></div>
   <div class="form-group"><label>类型</label><select name="类型"><option>故障</option><option>需求</option><option>操作</option></select></div>
   <div class="form-group"><label>总类</label><select name="总类"><option>终端</option><option>系统</option><option>电子设备</option></select></div>
@@ -585,10 +587,11 @@ a:hover{color:var(--primary-600)}
   <div class="form-group"><label>故障等级</label><select name="故障等级"><option>高</option><option>中</option><option>低</option></select></div>
   <div class="form-group"><label>邮件供应商日期</label><input name="邮件供应商日期"></div>
   <div class="form-group"><label>软件单号</label><input name="软件单号"></div>
-  <div class="form-group"><label>工时（天）</label><input name="工时（天）"></div>
-  <div class="form-group"><label>响应耗时（分）</label><input name="响应耗时（分）"></div>
-  <div class="form-group"><label>完成时间</label><input name="完成时间"></div>
-  <div class="form-group"><label>完成耗时（分）</label><input name="完成耗时（分）"></div>
+  <div class="form-group"><label>响应时间</label><input name="响应时间（分）" oninput="ioCalcDurations()"></div>
+  <div class="form-group"><label>工时（天）<span class="io-auto-tag">自动</span></label><input name="工时（天）" class="io-auto" readonly></div>
+  <div class="form-group"><label>响应耗时（分）<span class="io-auto-tag">自动</span></label><input name="响应耗时（分）" class="io-auto" readonly></div>
+  <div class="form-group"><label>完成时间</label><input name="完成时间" oninput="ioCalcDurations()"></div>
+  <div class="form-group"><label>完成耗时（分）<span class="io-auto-tag">自动</span></label><input name="完成耗时（分）" class="io-auto" readonly></div>
   <div class="form-group"><label>是否完结</label><select name="是否完结"><option>是</option><option>否</option></select></div>
   <div class="form-group"><label>No.</label><input name="No."></div>
   <div class="form-group full" style="background:#fffbeb;border-radius:var(--radius-sm);padding:10px"><label style="color:#92400e;font-weight:600">🔑 问题原因＋处理方案（核心，必填）</label><textarea name="问题原因+处理方案" style="min-height:90px"></textarea></div>
@@ -7186,9 +7189,12 @@ function syncIoFold(){
   var open=q.classList.contains('open');
   var f=document.getElementById('ioFoldTxt');
   if(f) f.textContent = open ? '▴ 收起' : '▾ 展开';
-  // 展开时"提出时间"默认填当前时间（已有值则保留，便于连续录入）
+  // 展开时"提出时间""响应时间"默认填当前时间（已有值则保留，便于连续录入）
   var t=document.getElementById('ioTime');
   if(open && t && !t.value.trim()) t.value = ioNowStr();
+  var rp=document.getElementById('ioRespDate');
+  if(open && rp && !rp.value.trim()) rp.value = ioNowStr();
+  if(open) ioCalcQuick();
 }
 function toggleIoQuick(){ var q=document.getElementById('ioQuick'); q.classList.toggle('open'); syncIoFold(); }
 function toggleIoMore(){ var m=document.getElementById('ioMore'); m.classList.toggle('open'); document.getElementById('ioMoreBtn').textContent = m.classList.contains('open')?'收起更多字段 ▴':'更多字段 ▾'; }
@@ -7203,11 +7209,15 @@ function setIoType(t, el){
   document.querySelectorAll('#ioTypes .io-type').forEach(function(x){ x.className='io-type'; });
   el.className='io-type sel-'+(t==='故障'?'f':t==='需求'?'r':'o');
 }
-// 绑定类型按钮（在 DOM 就绪后执行一次）
+// 绑定类型按钮 + 快速新增面板三个时间输入的重算（在 DOM 就绪后执行一次）
 (function bindIoTypes(){
   var box=document.getElementById('ioTypes');
   if(box) box.addEventListener('click',function(e){
     var t=e.target.closest('.io-type'); if(t) setIoType(t.getAttribute('data-t'), t);
+  });
+  ['ioTime','ioRespDate','ioFinishDate'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('input', ioCalcQuick);
   });
 })();
 
@@ -7216,11 +7226,45 @@ function ioNowStr(){
   function p(n){ return n<10?'0'+n:''+n; }
   return d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
+// 耗时/工时自动计算：
+//   响应耗时（分）= 响应时间 − 提出时间
+//   完成耗时（分）= 完成时间 − 响应时间
+//   工时（天）    = 完成时间 − 响应时间（按天折算，保留 1 位小数）
+function ioDurations(startStr, respStr, finishStr){
+  var t0=ioParseTs(startStr), t1=ioParseTs(respStr), t2=ioParseTs(finishStr);
+  var out={respCost:'',finishCost:'',manDay:''};
+  if(t0 && t1){ var m=Math.round((t1-t0)/60000); out.respCost = m>=0?String(m):''; }
+  if(t1 && t2){ var m2=Math.round((t2-t1)/60000); out.finishCost = m2>=0?String(m2):'';
+    var day=Math.round((t2-t1)/86400000*10)/10; out.manDay = day>=0?String(day):''; }
+  return out;
+}
+// 快速新增面板：重算并回填三个只读字段
+function ioCalcQuick(){
+  var d=ioDurations(
+    document.getElementById('ioTime').value.trim(),
+    document.getElementById('ioRespDate').value.trim(),
+    document.getElementById('ioFinishDate').value.trim()
+  );
+  document.getElementById('ioRespCost').value=d.respCost;
+  document.getElementById('ioFinishCost').value=d.finishCost;
+  document.getElementById('ioManDay').value=d.manDay;
+  return d;
+}
+// 编辑弹窗：重算并回填三个只读字段
+function ioCalcDurations(){
+  var form=document.getElementById('ioEditForm');
+  if(!form) return;
+  function val(f){ var el=form.querySelector('[name="'+f+'"]'); return el?el.value.trim():''; }
+  function set(f,v){ var el=form.querySelector('[name="'+f+'"]'); if(el) el.value=v; }
+  var d=ioDurations(val('提出时间'), val('响应时间（分）'), val('完成时间'));
+  set('响应耗时（分）',d.respCost); set('完成耗时（分）',d.finishCost); set('工时（天）',d.manDay);
+}
 function saveIoRecord(){
   var reason = document.getElementById('ioReason').value.trim();
   var desc = document.getElementById('ioDesc').value.trim();
   if(!desc){ showToast('请填写问题描述','error'); document.getElementById('ioDesc').focus(); return; }
   if(!reason){ showToast('问题原因＋处理方案为必填项','error'); document.getElementById('ioReason').focus(); return; }
+  ioCalcQuick(); // 保存前刷新一次自动计算值，确保写入最新结果
   var rec = {
     'No.': 'NEW'+(Date.now()),
     '提出人': document.getElementById('ioPerson').value.trim(),
@@ -7247,12 +7291,14 @@ function saveIoRecord(){
   rec._ts = ioParseTs(rec['提出时间']) || Date.now();
   itops.unshift(rec);
   saveITOps();
-  // 清空录入（保留时间/人员/分类便于连续录入）
+  // 清空录入（保留提出时间/响应时间/人员/分类便于连续录入；完成相关清空）
   document.getElementById('ioDesc').value='';
   document.getElementById('ioReason').value='';
   document.getElementById('ioSoftNo').value='';
-  document.getElementById('ioManDay').value='';
+  document.getElementById('ioFinishDate').value='';
+  document.getElementById('ioDone').value='否';
   document.getElementById('ioRemark').value='';
+  ioCalcQuick(); // 完成后重算：完成时间空 → 完成耗时/工时清空
   ioPage=1;
   renderITOps();
   showToast('已保存','success');
@@ -7287,12 +7333,14 @@ function openIoEdit(uid){
     var el=form.querySelector('[name="'+f+'"]');
     if(el) el.value = r[f]||'';
   });
+  ioCalcDurations(); // 打开时按现有时间重算一次只读字段
   document.getElementById('ioEditModal').classList.add('active');
 }
 function closeIoEdit(){ document.getElementById('ioEditModal').classList.remove('active'); ioEditingUid=null; }
 function saveIoEdit(){
   var r=itops.find(function(x){ return x._uid===ioEditingUid; });
   if(!r) return;
+  ioCalcDurations(); // 保存前刷新一次自动计算值
   var form=document.getElementById('ioEditForm');
   ITOPS_FIELDS.forEach(function(f){
     var el=form.querySelector('[name="'+f+'"]');
