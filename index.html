@@ -315,7 +315,7 @@ a:hover{color:var(--primary-600)}
 .io-quick-head .io-fold{font-size:12px;color:var(--neutral-400)}
 .io-quick-body{display:none;padding:0 16px 16px}
 .io-quick.open .io-quick-body{display:block}
-.io-quick.open .io-fold{transform:rotate(180deg);display:inline-block}
+.io-quick.open .io-fold{color:var(--primary-600)}
 .io-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .io-row>label{font-size:12px;color:var(--neutral-500);width:64px;flex-shrink:0;text-align:right}
 .io-in{border:0.5px solid var(--neutral-200);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;font-family:var(--font-sans);color:var(--neutral-800);outline:none;background:#fff}
@@ -496,7 +496,7 @@ a:hover{color:var(--primary-600)}
 
   <!-- 快速新增：默认收起 -->
   <div class="io-quick" id="ioQuick">
-    <div class="io-quick-head" onclick="toggleIoQuick()"><b>⚡ 快速新增问题</b><span class="io-fold">▼ 展开 / 收起</span></div>
+    <div class="io-quick-head" onclick="toggleIoQuick()"><b>⚡ 快速新增问题</b><span class="io-fold" id="ioFoldTxt">▾ 展开</span></div>
     <div class="io-quick-body">
       <div class="io-row">
         <label>提出时间</label><input class="io-in date" id="ioTime" placeholder="如 2026/12/16 10:30">
@@ -7181,10 +7181,20 @@ function ioChangeSize(v){ ioPageSize=parseInt(v)||10; ioPage=1; renderITOps(); }
 function ioDebounceSearch(){ clearTimeout(ioSearchTimer); ioSearchTimer=setTimeout(function(){ ioPage=1; renderITOps(); },250); }
 
 // 快速新增：默认收起，展开/收起
-function toggleIoQuick(){ var q=document.getElementById('ioQuick'); q.classList.toggle('open'); }
+function syncIoFold(){
+  var q=document.getElementById('ioQuick');
+  var open=q.classList.contains('open');
+  var f=document.getElementById('ioFoldTxt');
+  if(f) f.textContent = open ? '▴ 收起' : '▾ 展开';
+  // 展开时"提出时间"默认填当前时间（已有值则保留，便于连续录入）
+  var t=document.getElementById('ioTime');
+  if(open && t && !t.value.trim()) t.value = ioNowStr();
+}
+function toggleIoQuick(){ var q=document.getElementById('ioQuick'); q.classList.toggle('open'); syncIoFold(); }
 function toggleIoMore(){ var m=document.getElementById('ioMore'); m.classList.toggle('open'); document.getElementById('ioMoreBtn').textContent = m.classList.contains('open')?'收起更多字段 ▴':'更多字段 ▾'; }
 function openIoQuickAndFocus(){
   document.getElementById('ioQuick').classList.add('open');
+  syncIoFold();
   var d=document.getElementById('ioDesc'); if(d) d.focus();
   var q=document.getElementById('view-itops'); if(q) q.scrollTop=0;
 }
