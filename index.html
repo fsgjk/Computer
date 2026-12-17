@@ -179,6 +179,7 @@ a:hover{color:var(--primary-600)}
 .form-group label{font-size:12px;font-weight:500;color:var(--neutral-600)}
 .form-group input,.form-group select,.form-group textarea{height:36px;border:0.5px solid var(--neutral-100);border-radius:var(--radius-md);padding:0 var(--space-2);font-size:13px;font-family:var(--font-sans);outline:none;transition:border-color .15s ease}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary-400);box-shadow:0 0 0 3px rgba(55,138,221,.15)}
+.form-group input.io-dt{width:100%;min-width:0}
 .form-group textarea{height:55px;padding:var(--space-2);resize:vertical}
 
 /* ===== Confirm Dialog ===== */
@@ -320,7 +321,7 @@ a:hover{color:var(--primary-600)}
 .io-row>label{font-size:12px;color:var(--neutral-500);width:64px;flex-shrink:0;text-align:right}
 .io-in{border:0.5px solid var(--neutral-200);border-radius:var(--radius-sm);padding:7px 10px;font-size:12px;font-family:var(--font-sans);color:var(--neutral-800);outline:none;background:#fff}
 .io-in:focus{border-color:var(--primary-400)}
-.io-in.date{width:170px}.io-in.sm{width:120px}.io-in.grow{flex:1;min-width:180px}
+.io-in.date{width:170px}.io-in.sm{width:120px}.io-in.grow{flex:1;min-width:180px}.io-in.dt{width:190px;max-width:100%}
 .io-types{display:flex;gap:6px}
 .io-type{padding:7px 16px;border:0.5px solid var(--neutral-200);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;background:#fff;user-select:none;color:var(--neutral-600)}
 .io-type.sel-f{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
@@ -501,7 +502,7 @@ a:hover{color:var(--primary-600)}
     <div class="io-quick-head" onclick="toggleIoQuick()"><b>⚡ 快速新增问题</b><span class="io-fold" id="ioFoldTxt">▾ 展开</span></div>
     <div class="io-quick-body">
       <div class="io-row">
-        <label>提出时间</label><input class="io-in date" id="ioTime" placeholder="如 2026/12/16 10:30">
+        <label>提出时间</label><input type="datetime-local" class="io-in dt" id="ioTime">
         <label style="width:auto">提出人</label><input class="io-in sm" id="ioPerson" list="ioPersonList" placeholder="输入或选择"><datalist id="ioPersonList"></datalist>
         <label style="width:auto">类型</label>
         <div class="io-types" id="ioTypes">
@@ -525,11 +526,11 @@ a:hover{color:var(--primary-600)}
       </div>
       <div class="io-more" id="ioMore">
         <div class="io-row">
-          <label>响应时间</label><input class="io-in sm" id="ioRespDate" placeholder="默认当前时间，可修改">
-          <label style="width:auto">完成时间</label><input class="io-in sm" id="ioFinishDate" placeholder="完成后填写，耗时工时自动算">
+          <label>响应时间</label><input type="datetime-local" class="io-in dt" id="ioRespDate">
+          <label style="width:auto">完成时间</label><input type="datetime-local" class="io-in dt" id="ioFinishDate">
         </div>
         <div class="io-row">
-          <label>邮件供应商日期</label><input class="io-in sm" id="ioMailDate" placeholder="如 2025/01/09">
+          <label>邮件供应商日期</label><input type="date" class="io-in dt" id="ioMailDate">
           <label style="width:auto">软件单号</label><input class="io-in sm" id="ioSoftNo">
           <label style="width:auto">是否完结</label><select class="io-in sm" id="ioDone"><option>否</option><option>是</option></select>
         </div>
@@ -545,11 +546,11 @@ a:hover{color:var(--primary-600)}
   <div class="toolbar-wrap">
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input type="text" id="ioSearch" placeholder="搜索问题描述、原因方案、提出人、分类..." oninput="ioDebounceSearch()" aria-label="搜索运维记录">
+      <input type="text" id="ioSearch" placeholder="搜索问题描述、原因方案、提出人、分类..." oninput="ioClearDoneFilter(true)" aria-label="搜索运维记录">
     </div>
-    <select id="ioFilterType" onchange="renderITOps()" aria-label="类型筛选"><option value="">全部类型</option><option>故障</option><option>需求</option><option>操作</option></select>
-    <select id="ioFilterCat" onchange="renderITOps()" aria-label="分类筛选"><option value="">全部分类</option></select>
-    <select id="ioFilterLevel" onchange="renderITOps()" aria-label="等级筛选"><option value="">全部等级</option><option>高</option><option>中</option><option>低</option></select>
+    <select id="ioFilterType" onchange="ioClearDoneFilter()" aria-label="类型筛选"><option value="">全部类型</option><option>故障</option><option>需求</option><option>操作</option></select>
+    <select id="ioFilterCat" onchange="ioClearDoneFilter()" aria-label="分类筛选"><option value="">全部分类</option></select>
+    <select id="ioFilterLevel" onchange="ioClearDoneFilter()" aria-label="等级筛选"><option value="">全部等级</option><option>高</option><option>中</option><option>低</option></select>
     <button class="btn btn-primary btn-sm" onclick="openIoQuickAndFocus()">+ 新增问题</button>
     <button class="btn btn-secondary btn-sm" onclick="exportIoCSV()">📥 导出CSV</button>
   </div>
@@ -574,18 +575,18 @@ a:hover{color:var(--primary-600)}
 <div class="modal-header"><h3 id="ioEditTitle">编辑运维记录</h3><button class="modal-close" onclick="closeIoEdit()" aria-label="关闭">✕</button></div>
 <div class="modal-body">
 <form class="form-grid" id="ioEditForm">
-  <div class="form-group"><label>提出时间</label><input name="提出时间" oninput="ioCalcDurations()"></div>
+  <div class="form-group"><label>提出时间</label><input type="datetime-local" class="io-dt" name="提出时间" oninput="ioCalcDurations()"></div>
   <div class="form-group"><label>提出人</label><input name="提出人"></div>
   <div class="form-group"><label>类型</label><select name="类型"><option>故障</option><option>需求</option><option>操作</option></select></div>
   <div class="form-group"><label>总类</label><select name="总类"><option>终端</option><option>系统</option><option>电子设备</option></select></div>
   <div class="form-group"><label>分类</label><input name="分类"></div>
   <div class="form-group"><label>故障等级</label><select name="故障等级"><option>高</option><option>中</option><option>低</option></select></div>
-  <div class="form-group"><label>邮件供应商日期</label><input name="邮件供应商日期"></div>
+  <div class="form-group"><label>邮件供应商日期</label><input type="date" class="io-dt" name="邮件供应商日期"></div>
   <div class="form-group"><label>软件单号</label><input name="软件单号"></div>
-  <div class="form-group"><label>响应时间</label><input name="响应时间（分）" oninput="ioCalcDurations()"></div>
+  <div class="form-group"><label>响应时间</label><input type="datetime-local" class="io-dt" name="响应时间（分）" oninput="ioCalcDurations()"></div>
   <div class="form-group"><label>工时（天）<span class="io-auto-tag">自动</span></label><input name="工时（天）" class="io-auto" readonly></div>
   <div class="form-group"><label>响应耗时（分）<span class="io-auto-tag">自动</span></label><input name="响应耗时（分）" class="io-auto" readonly></div>
-  <div class="form-group"><label>完成时间</label><input name="完成时间" oninput="ioCalcDurations()"></div>
+  <div class="form-group"><label>完成时间</label><input type="datetime-local" class="io-dt" name="完成时间" oninput="ioCalcDurations()"></div>
   <div class="form-group"><label>完成耗时（分）<span class="io-auto-tag">自动</span></label><input name="完成耗时（分）" class="io-auto" readonly></div>
   <div class="form-group"><label>是否完结</label><select name="是否完结"><option>是</option><option>否</option></select></div>
   <div class="form-group"><label>No.</label><input name="No."></div>
@@ -5208,6 +5209,7 @@ var IO_DIRTY = false;      // 本地有改动尚未推送云端
 var ioEditingUid = null;   // 正在编辑的记录 _uid
 var ioDetailUid = null;    // 正在查看详情的记录 _uid
 var ioType = '';           // 快速新增当前选中的类型
+var ioDoneFilter = '';     // 顶部卡片筛选：'undone' 未完结
 var ioPage = 1;
 var ioPageSize = 10;
 var ioSearchTimer = null;
@@ -7004,6 +7006,34 @@ function ioParseTs(s){
   }
   return 0;
 }
+// 存储格式(YYYY/MM/DD HH:mm) <-> 日期控件值(YYYY-MM-DDTHH:mm) 互转
+function ioToInput(s){
+  if(!s) return '';
+  var t=String(s).trim().replace(/：/g,':').replace(/／/g,'/');
+  var m=t.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?:\D+(\d{1,2}):(\d{1,2}))?/);
+  if(!m) return '';
+  function p(n){ return n<10?'0'+n:''+n; }
+  var y=m[1], mo=p(+m[2]), d=p(+m[3]);
+  // 纯日期（无时间）补 00:00 才能在控件显示，保存时按原值保留
+  var hh=m[4]!=null?p(+m[4]):'00', mm=m[5]!=null?p(+m[5]):'00';
+  return y+'-'+mo+'-'+d+'T'+hh+':'+mm;
+}
+function ioFromInput(v){
+  if(!v) return '';
+  // v: YYYY-MM-DDTHH:mm 或 YYYY-MM-DD
+  var m=String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:T(\d{1,2}):(\d{1,2}))?/);
+  if(!m) return '';
+  function p(n){ return n<10?'0'+n:''+n; }
+  var s=m[1]+'/'+p(+m[2])+'/'+p(+m[3]);
+  if(m[4]!=null) s+=' '+p(+m[4])+':'+p(+m[5]);
+  return s;
+}
+// 新增面板默认当前时间（控件格式 YYYY-MM-DDTHH:mm）
+function ioNowInput(){
+  var d=new Date();
+  function p(n){ return n<10?'0'+n:''+n; }
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
 function ioTouchTs(r){
   if(typeof r._ts !== 'number') r._ts = ioParseTs(r['提出时间']);
   return r;
@@ -7068,6 +7098,7 @@ function ioGetFiltered(){
   var fl = (document.getElementById('ioFilterLevel')||{}).value || '';
   return itops.filter(function(r){
     if(r._deleted) return false;
+    if(ioDoneFilter==='undone' && r['是否完结']==='是') return false;
     if(ft && r['类型']!==ft) return false;
     if(fc && r['分类']!==fc) return false;
     if(fl && r['故障等级']!==fl) return false;
@@ -7097,20 +7128,31 @@ function ioUpdateFilters(){
 }
 
 function ioUpdateStats(){
-  var counts = {all:itops.length, '故障':0, '需求':0, '操作':0};
-  itops.forEach(function(r){ if(counts[r['类型']]!=null) counts[r['类型']]++; });
+  var counts = {all:itops.length, '故障':0, '需求':0, '操作':0, 'undone':0};
+  itops.forEach(function(r){
+    if(counts[r['类型']]!=null) counts[r['类型']]++;
+    if(r['是否完结']!=='是') counts.undone++;
+  });
   var row = document.getElementById('ioStatRow');
   if(!row) return;
-  var items = [['all','全部记录'],['故障','故障'],['需求','需求'],['操作','操作']];
-  var cur = document.getElementById('ioFilterType').value || 'all';
+  var items = [['all','全部记录'],['故障','故障'],['需求','需求'],['操作','操作'],['undone','未完结']];
+  var curType = document.getElementById('ioFilterType').value || '';
   row.innerHTML = items.map(function(it){
     var k=it[0], label=it[1], n=counts[k]||0;
-    return '<div class="io-stat'+((cur===k)?' active':'')+'" onclick="ioStatClick(\''+k+'\')"><div class="n">'+n+'</div><div class="l">'+label+'</div></div>';
+    var active = (k==='undone') ? (ioDoneFilter==='undone')
+               : (ioDoneFilter==='' && curType===k);
+    return '<div class="io-stat'+(active?' active':'')+'" onclick="ioStatClick(\''+k+'\')"><div class="n">'+n+'</div><div class="l">'+label+'</div></div>';
   }).join('');
 }
 function ioStatClick(k){
   var sel = document.getElementById('ioFilterType');
-  sel.value = (k==='all')?'':k;
+  if(k==='undone'){
+    sel.value='';
+    ioDoneFilter='undone';
+  } else {
+    sel.value = (k==='all')?'':k;
+    ioDoneFilter='';
+  }
   ioPage = 1;
   renderITOps();
 }
@@ -7176,6 +7218,11 @@ function renderITOps(){
 }
 function ioGoPage(p){ ioPage=p; renderITOps(); }
 function ioChangeSize(v){ ioPageSize=parseInt(v)||10; ioPage=1; renderITOps(); }
+function ioClearDoneFilter(debounce){
+  ioDoneFilter='';
+  if(debounce){ clearTimeout(ioSearchTimer); ioSearchTimer=setTimeout(function(){ ioPage=1; renderITOps(); },250); }
+  else { ioPage=1; renderITOps(); }
+}
 function ioDebounceSearch(){ clearTimeout(ioSearchTimer); ioSearchTimer=setTimeout(function(){ ioPage=1; renderITOps(); },250); }
 
 // 快速新增：默认收起，展开/收起
@@ -7186,9 +7233,9 @@ function syncIoFold(){
   if(f) f.textContent = open ? '▴ 收起' : '▾ 展开';
   // 展开时"提出时间""响应时间"默认填当前时间（已有值则保留，便于连续录入）
   var t=document.getElementById('ioTime');
-  if(open && t && !t.value.trim()) t.value = ioNowStr();
+  if(open && t && !t.value.trim()) t.value = ioNowInput();
   var rp=document.getElementById('ioRespDate');
-  if(open && rp && !rp.value.trim()) rp.value = ioNowStr();
+  if(open && rp && !rp.value.trim()) rp.value = ioNowInput();
 }
 function toggleIoQuick(){ var q=document.getElementById('ioQuick'); q.classList.toggle('open'); syncIoFold(); }
 function toggleIoMore(){ var m=document.getElementById('ioMore'); m.classList.toggle('open'); document.getElementById('ioMoreBtn').textContent = m.classList.contains('open')?'收起更多字段 ▴':'更多字段 ▾'; }
@@ -7242,10 +7289,11 @@ function saveIoRecord(){
   var desc = document.getElementById('ioDesc').value.trim();
   if(!desc){ showToast('请填写问题描述','error'); document.getElementById('ioDesc').focus(); return; }
   if(!reason){ showToast('问题原因＋处理方案为必填项','error'); document.getElementById('ioReason').focus(); return; }
-  // 三个耗时/工时由系统计算，不依赖页面字段展示
-  var startTime = document.getElementById('ioTime').value.trim() || ioNowStr();
-  var respTime = document.getElementById('ioRespDate').value.trim();
-  var finishTime = document.getElementById('ioFinishDate').value.trim();
+  // 日期控件值(YYYY-MM-DDTHH:mm) 转存储格式(YYYY/MM/DD HH:mm)；三个耗时/工时由系统计算
+  var startTime = ioFromInput(document.getElementById('ioTime').value.trim()) || ioNowStr();
+  var respTime = ioFromInput(document.getElementById('ioRespDate').value.trim());
+  var finishTime = ioFromInput(document.getElementById('ioFinishDate').value.trim());
+  var mailDate = ioFromInput(document.getElementById('ioMailDate').value.trim());
   var dur = ioDurations(startTime, respTime, finishTime);
   var rec = {
     'No.': 'NEW'+(Date.now()),
@@ -7256,7 +7304,7 @@ function saveIoRecord(){
     '分类': document.getElementById('ioCat').value.trim(),
     '问题描述': desc,
     '问题原因+处理方案': reason,
-    '邮件供应商日期': document.getElementById('ioMailDate').value.trim(),
+    '邮件供应商日期': mailDate,
     '软件单号': document.getElementById('ioSoftNo').value.trim(),
     '故障等级': document.getElementById('ioLevel').value,
     '是否完结': document.getElementById('ioDone').value,
@@ -7310,9 +7358,16 @@ function openIoEdit(uid){
   ioEditingUid=uid;
   document.getElementById('ioEditTitle').textContent='编辑运维记录 #'+(r['No.']||'');
   var form=document.getElementById('ioEditForm');
+  var dateFields=['提出时间','响应时间（分）','完成时间','邮件供应商日期'];
   ITOPS_FIELDS.forEach(function(f){
     var el=form.querySelector('[name="'+f+'"]');
-    if(el) el.value = r[f]||'';
+    if(!el) return;
+    if(dateFields.indexOf(f)>=0){
+      el.dataset.ioOrig = r[f]||'';          // 记录原始存储值，便于纯日期保留
+      el.value = ioToInput(r[f]||'');         // 存储格式 -> 日期控件值
+    } else {
+      el.value = r[f]||'';
+    }
   });
   ioCalcDurations(); // 打开时按现有时间重算一次只读字段
   document.getElementById('ioEditModal').classList.add('active');
@@ -7323,9 +7378,20 @@ function saveIoEdit(){
   if(!r) return;
   ioCalcDurations(); // 保存前刷新一次自动计算值
   var form=document.getElementById('ioEditForm');
+  var dateFields=['提出时间','响应时间（分）','完成时间','邮件供应商日期'];
   ITOPS_FIELDS.forEach(function(f){
     var el=form.querySelector('[name="'+f+'"]');
-    if(el) r[f]=el.value;
+    if(!el) return;
+    if(dateFields.indexOf(f)>=0){
+      var orig=el.dataset.ioOrig||'';
+      var v=el.value.trim();
+      // 纯日期原值（无时间）且控件未被改成具体时间：保留原值，避免强加 00:00
+      var origIsPureDate = orig && !/\d{1,2}\s*:\s*\d{1,2}/.test(orig);
+      if(origIsPureDate && ioFromInput(v).replace(/\s\d{1,2}:\d{1,2}$/,'')===orig) r[f]=orig;
+      else r[f]=ioFromInput(v);
+    } else {
+      r[f]=el.value;
+    }
   });
   if(!(r['问题原因+处理方案']||'').trim()){ showToast('问题原因＋处理方案为必填项','error'); return; }
   r._ts = ioParseTs(r['提出时间']) || r._ts || 0;
