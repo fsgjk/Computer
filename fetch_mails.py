@@ -47,6 +47,16 @@ CATEGORY_RULES = [
 ]
 CATEGORY_DEFAULT = '其他'
 
+# 发件人过滤规则（按邮箱地址精确匹配，不区分大小写）
+EXCLUDED_SENDERS = {'cathay-noreply@e.cathaypacific.com'}  # 直接过滤，不入库
+IGNORED_SENDERS = {'health@fsg.com.cn'}                    # 入库但默认状态为「已忽略」
+
+
+def sender_addr(s):
+    """从 '"名称" <addr@example.com>' 中提取纯邮箱地址"""
+    m = re.search(r'<([^>]+)>', s or '')
+    return (m.group(1) if m else (s or '')).strip().lower()
+
 # 脱敏：避免邮件正文中的密钥被提交到公开仓库（同时防止 GitHub Secret Scanning 拦截）
 SECRET_PATTERNS = [
     re.compile(r'sk-[A-Za-z0-9_-]{20,}'),
@@ -192,9 +202,11 @@ def load_existing():
 def merge_records(fetched, existing):
     """以 _mid 为键合并：源字段取新邮件，人工分类/状态/标签/备注等保留本地值。"""
     old = {str(r.get('_mid') or ''): r for r in existing if isinstance(r, dict) and r.get('_mid')}
+    fetched = [r for r in fetched if sender_addr(r.get('from', '')) not in EXCLUDED_SENDERS]
     merged = []
     for rec in fetched:
         prev = old.get(rec['_mid'])
+        manual = bool(prev and prev.get('_marked'))
         if prev:
             for k in ('category_manual', 'status', 'tag', 'note', 'star', 'read'):
                 if k in prev:
@@ -205,6 +217,8 @@ def merge_records(fetched, existing):
                 rec['category'] = auto_category(rec['subject'], rec['body'])
             if '_imported' in prev:
                 rec['_imported'] = prev['_imported']
+            if '_marked' in prev:
+                rec['_marked'] = prev['_marked']
         else:
             rec['category'] = auto_category(rec['subject'], rec['body'])
             rec['category_manual'] = False
@@ -213,13 +227,16 @@ def merge_records(fetched, existing):
             rec['note'] = ''
             rec['star'] = False
             rec['read'] = False
+            rec['_marked'] = False
             rec['_imported'] = datetime.now(CST).strftime('%Y/%m/%d %H:%M')
+        if sender_addr(rec.get('from', '')) in IGNORED_SENDERS and not manual:
+            rec['status'] = '已忽略'
         merged.append(rec)
     # 保留完全由人工录入、云端邮箱里不存在的邮件
     fetched_ids = {r['_mid'] for r in merged}
     for r in existing:
         if isinstance(r, dict) and r.get('_mid') and r['_mid'] not in fetched_ids:
-            if r.get('_manual_entry'):
+            if r.get('_manual_entry') and sender_addr(r.get('from', '')) not in EXCLUDED_SENDERS:
                 merged.append(r)
     merged.sort(key=lambda r: str(r.get('date') or ''), reverse=True)
     return merged
