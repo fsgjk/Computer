@@ -27,7 +27,7 @@
     },
     {
       "id": "editor",
-      "name": "运维编辑",
+      "name": "运维",
       "builtin": false,
       "perms": {
         "view_ledger": true,
