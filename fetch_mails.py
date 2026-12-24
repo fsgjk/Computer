@@ -313,7 +313,7 @@ def fetch_mails():
                     'subject': redact_secrets(subject),
                     'date': date_str,
                     'snippet': redact_secrets(re.sub(r'\s+', ' ', body)[:200]),
-                    'body': redact_secrets(body[:5000]),
+                    'body': redact_secrets(body[:1200]),
                 }
                 records.append(rec)
             except Exception as exc:
@@ -338,7 +338,7 @@ def main():
     existing = load_existing()
     merged = merge_records(fetched, existing)
     with open(OUT_PATH, 'w', encoding='utf-8') as f:
-        json.dump(merged, f, ensure_ascii=False, indent=2)
+        json.dump(merged, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
     print('邮件拉取完成：本次 %d 封，累计 %d 封' % (len(fetched), len(merged)))
     return 0
