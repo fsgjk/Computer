@@ -31,7 +31,7 @@
       "builtin": false,
       "perms": {
         "view_ledger": true,
-        "view_thirdparty": true,
+        "view_thirdparty": false,
         "view_itops": true,
         "view_access": false,
         "ledger_add": true,
