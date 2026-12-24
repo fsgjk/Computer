@@ -415,7 +415,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224c</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224d</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -438,7 +438,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261224c</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224d</div>
 </aside>
 
 <div class="main-col">
@@ -5316,7 +5316,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261224c';
+var APP_VERSION = 'v20261224d';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7910,6 +7910,13 @@ var ML_RULES = [
   ['网络问题', ['断网','连不上','网速','WiFi','WIFI','无线','网线','IP地址','交换机','路由器','外网访问','无法连接','网络故障']],
   ['通知审批', ['通知','公告','会议','审批','报销','请假','排班','制度','签到','统计表','填报','截止','周报','例会','提醒','推送','数据修改单','调整单','结算','合同','概要','申请','审核','方案','清单','月报','计划','资料收集','动态']]
 ];
+// 发件人过滤规则（按邮箱地址精确匹配，与 fetch_mails.py 保持一致）
+var ML_EXCLUDED_SENDERS = ['cathay-noreply@e.cathaypacific.com']; // 直接过滤，不入库
+var ML_IGNORED_SENDERS = ['health@fsg.com.cn'];                   // 入库但默认状态为「已忽略」
+function mlSenderAddr(s){
+  var m = String(s||'').match(/<([^>]+)>/);
+  return (m ? m[1] : String(s||'')).trim().toLowerCase();
+}
 function mlAutoCat(subject, body){
   var low = String(subject||'').toLowerCase();
   for(var i=0;i<ML_RULES.length;i++){
@@ -7926,6 +7933,7 @@ function mlNormalize(r){
   if(ML_STATUS.indexOf(r.status)<0) r.status = '待处理';
   r.category_manual = !!r.category_manual;
   r._marked = !!r._marked || r.category_manual || r.status!=='待处理' || !!r.tag || !!r.note || !!r.star || r.read===true;
+  if(ML_IGNORED_SENDERS.indexOf(mlSenderAddr(r.from))>=0 && !r._marked) r.status = '已忽略';
   r.star = !!r.star;
   r.tag = String(r.tag||'');
   r.note = String(r.note||'');
@@ -7957,12 +7965,14 @@ function mlMerge(localArr, cloudArr){
   (localArr||[]).forEach(function(r){
     if(r && r._mid && !ids[r._mid] && (r._manual_entry || r._marked)) out.push(mlNormalize(r));
   });
+  out = out.filter(function(r){ return ML_EXCLUDED_SENDERS.indexOf(mlSenderAddr(r.from))<0; });
   out.sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
   return out;
 }
 function loadMails(){
   try{ var s=localStorage.getItem(MAILS_KEY); mails = s ? (JSON.parse(s)||[]).map(mlNormalize).filter(Boolean) : []; }
   catch(e){ mails=[]; }
+  mails = mails.filter(function(r){ return ML_EXCLUDED_SENDERS.indexOf(mlSenderAddr(r.from))<0; });
   renderMails();
   mlLoadFromOrigin();
   mlSyncSha();
@@ -8214,7 +8224,8 @@ function mlToggleRules(){
   if(mlRulesOpen){
     bar.innerHTML='<div class="ml-rules"><b>自动分类规则</b>（按优先级匹配邮件主题，未命中归「其他」；人工修改后不再被自动覆盖）：<br>'
       + ML_RULES.map(function(x){ return '<b>'+ioEsc(x[0])+'</b>：'+x[1].slice(0,10).map(ioEsc).join('、'); }).join('<br>')
-      + '<br><b>其他</b>：未命中上述关键词。<br><b>收取方式</b>：GitHub Actions 每小时自动 IMAP 收取（凭据在 GitHub Secrets），也可点「🔄 收取邮件」立即触发。'
+      + '<br><b>其他</b>：未命中上述关键词。<br><b>发件人规则</b>：过滤 '+ML_EXCLUDED_SENDERS.join('、')+'；'+ML_IGNORED_SENDERS.join('、')+' 默认标记为「已忽略」（人工改过状态的保留人工值）。'
+      + '<br><b>收取方式</b>：GitHub Actions 每天上午 8:30（北京时间）自动 IMAP 收取（凭据在 GitHub Secrets），也可点「🔄 收取邮件」立即触发。'
       + '</div>';
   }
 }
