@@ -37,7 +37,7 @@
         "ledger_add": true,
         "ledger_del": false,
         "ledger_waste": false,
-        "ledger_export": true,
+        "ledger_export": false,
         "tp_edit": false,
         "tp_status": false,
         "tp_del": false,
