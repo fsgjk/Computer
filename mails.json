@@ -199,7 +199,7 @@
     "body": "大家好！\r\n\r\n1、   本期发布窗口： 12月23日（项目）、12月24日、12月25日（项目）\r\n\r\n2、   本周发布需求总计：31   单\r\n\r\n*  通过：29 单。\r\n\r\n*  非计划紧急发布：2 单。\r\n\r\n*  不通过：0 单 \r\n\r\n3、   发布执行说明：\r\n\r\n*  本周速创系统发布涉及表结构及存储过程发布，按速创系统发布流程执行@沈魏@姚立@张相博\r\n\r\n*  本周速创系统发布涉及表结构及存储过程发布，全国速创WINSERVER定时任务程序需要重启@姚立@张相博\r\n\r\na)       速创系统开始发布前，停止WINSERVER定时任务程序@姚立\r\n\r\nb)       速创系统数据库发布完成后，DBA通知系统组，对WINSERVER定时任务进行重启@姚立\r\n\r\n*  本周全国速创前道有数据库存储过程、应用程序发布，全国速创应用服务器网站需重启@姚立。\r\n\r\n4、   发布需求清单如下：\r\n\r\n\r\n\r\n \r\n\r\n \r\n\r\n \r\n\r\n \r\n\r\n谢谢！\r\n\r\nBest Regards\r\n\r\n \r\n\r\n\r\n\r\n\r\n庞建英 Jianying Pang\r\n\r\n上海外服信息技术有限公司\r\n上海市黄浦区董家渡路200号董家渡外滩中心T3 9楼\r\nMP: 156 0188 0001\r\n邮件咨询：it_service@fsg.com.cn <mailto:it_service@fsg.com.cn>",
     "category": "通知审批",
     "category_manual": false,
-    "status": "待处理",
+    "status": "已忽略",
     "tag": "",
     "note": "",
     "star": false,
@@ -207,7 +207,7 @@
     "_imported": "2026/12/24 11:04",
     "cc": "Tiffany总 <zhiqun.tang@fsg.com.cn>, 周总 <yingqian.zhou@fsg.com.cn>, 敖主席 <man.ao@fsg.com.cn>, 张总 <xinzhi.zhang@fsg.com.cn>, 顾总 <yiming.gu@fsg.com.cn>, 马凤君 <fengjun.ma@fsg.com.cn>, 茅晓白 <xiaobai.mao@fsg.com.cn>, 底总 <lijia.di@fsg.com.cn>, 朱元凯 <yuankai.zhu@fsg.com.cn>",
     "recv_type": "收件",
-    "_marked": false
+    "_marked": true
   },
   {
     "_mid": "000601dd92b3$942f44f0$bc8dced0$@FSG.COM.CN",
