@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""从企业邮箱 IMAP 拉取邮件，生成/更新 mails.json 供运管系统读取与分类标记。
+
+凭据全部来自环境变量（GitHub Actions Secrets），不进入前端代码：
+  IMAP_HOST        必填，如 imap.exmail.qq.com / imap.qiye.163.com
+  IMAP_PORT        默认 993
+  IMAP_USER        必填，邮箱账号
+  IMAP_PASS        必填，邮箱密码或授权码
+  IMAP_FOLDER      默认 INBOX
+  IMAP_SSL         默认 1；设为 0 时使用 STARTTLS
+  IMAP_SEARCH_DAYS 默认 30；设为 0 表示拉取全部
+  MAIL_MAX         默认 300
+"""
+import os
+import sys
+import json
+import re
+import html
+import hashlib
+import imaplib
+import email
+from email.header import decode_header, make_header
+from email.utils import parsedate_to_datetime
+from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT_PATH = os.path.join(ROOT, 'mails.json')
+CST = timezone(timedelta(hours=8))
+
+# 分类关键词（按优先级从上到下匹配，前端 index.html 使用同一套规则）
+CATEGORY_RULES = [
+    ('设备报修', ['电脑', '打印机', '显示器', '键盘', '鼠标', '开机', '蓝屏', '死机',
+                 '硬件', '维修', '换机', '笔记本', '主机', '故障', '报修', '无法开机', '投影']),
+    ('账号权限', ['账号', '帐号', '密码', '权限', '登录', '登陆', '开通', '停用', '解锁',
+                 '重置', '域账号', 'AD账号', '邮箱容量', '共享邮箱']),
+    ('软件故障', ['软件', '安装', '卸载', '升级', '报错', '崩溃', 'Office', 'VPN', '杀毒',
+                 '浏览器', '钉钉', '企业微信', 'Excel', 'Word', '系统更新', '许可证']),
+    ('网络问题', ['网络', 'WiFi', 'WIFI', '无线', '网线', 'IP地址', '断网', '连不上',
+                 '网速', '交换机', '路由器', '内网']),
+    ('通知审批', ['通知', '公告', '会议', '审批', '报销', '请假', '排班', '制度',
+                 '签到', '统计表', '填报', '截止']),
+]
+CATEGORY_DEFAULT = '其他'
+
+
+def decode_hdr(s):
+    if not s:
+        return ''
+    try:
+        return str(make_header(decode_header(s)))
+    except Exception:
+        return str(s)
+
+
+def safe_decode(raw, charset):
+    if not raw:
+        return ''
+    enc = (charset or 'utf-8').strip().lower()
+    if enc in ('gb2312', 'gbk', 'iso-8859-1', 'us-ascii', 'unknown-8bit'):
+        enc = 'gb18030'
+    try:
+        return raw.decode(enc, errors='replace')
+    except (LookupError, TypeError):
+        try:
+            return raw.decode('utf-8', errors='replace')
+        except Exception:
+            return ''
+
+
+class _TextExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style'):
+            self.skip += 1
+        elif tag in ('p', 'div', 'br', 'tr', 'li', 'h1', 'h2', 'h3'):
+            self.parts.append('\n')
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style') and self.skip > 0:
+            self.skip -= 1
+        elif tag in ('p', 'div', 'tr', 'li'):
+            self.parts.append('\n')
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+def html_to_text(s):
+    p = _TextExtractor()
+    try:
+        p.feed(s)
+    except Exception:
+        return html.unescape(re.sub(r'<[^>]+>', ' ', s))
+    text = ''.join(p.parts)
+    text = html.unescape(text)
+    text = re.sub(r'[ \t\xa0]+', ' ', text)
+    text = re.sub(r'\n\s*\n+', '\n', text)
+    return text.strip()
+
+
+def extract_body(msg):
+    plain, rich = [], []
+    parts = []
+    if msg.is_multipart():
+        parts = [p for p in msg.walk()]
+    else:
+        parts = [msg]
+    for p in parts:
+        ct = p.get_content_type()
+        cd = str(p.get('Content-Disposition') or '')
+        if 'attachment' in cd.lower():
+            continue
+        if ct not in ('text/plain', 'text/html'):
+            continue
+        try:
+            raw = p.get_payload(decode=True) or b''
+        except Exception:
+            continue
+        text = safe_decode(raw, p.get_content_charset())
+        (plain if ct == 'text/plain' else rich).append(text)
+    if plain:
+        return '\n'.join(plain).strip()
+    if rich:
+        return html_to_text('\n'.join(rich))
+    return ''
+
+
+def fmt_date(val):
+    try:
+        dt = parsedate_to_datetime(val)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=CST)
+        return dt.astimezone(CST).strftime('%Y/%m/%d %H:%M')
+    except Exception:
+        return ''
+
+
+def auto_category(subject, body):
+    text = (subject or '') + '\n' + (body or '')
+    for cat, keywords in CATEGORY_RULES:
+        for kw in keywords:
+            if kw.lower() in text.lower():
+                return cat
+    return CATEGORY_DEFAULT
+
+
+def make_mid(msg, from_addr, subject, date_str):
+    mid = decode_hdr(msg.get('Message-ID') or '').strip()
+    if mid:
+        return mid.strip('<>')[:160]
+    seed = '|'.join([from_addr, subject, date_str]).encode('utf-8', errors='replace')
+    return 'H_' + hashlib.sha1(seed).hexdigest()[:20]
+
+
+def load_existing():
+    if not os.path.exists(OUT_PATH):
+        return []
+    try:
+        with open(OUT_PATH, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def merge_records(fetched, existing):
+    """以 _mid 为键合并：源字段取新邮件，人工分类/状态/标签/备注等保留本地值。"""
+    old = {str(r.get('_mid') or ''): r for r in existing if isinstance(r, dict) and r.get('_mid')}
+    merged = []
+    for rec in fetched:
+        prev = old.get(rec['_mid'])
+        if prev:
+            for k in ('category_manual', 'status', 'tag', 'note', 'star', 'read'):
+                if k in prev:
+                    rec[k] = prev[k]
+            if rec.get('category_manual'):
+                rec['category'] = prev.get('category') or auto_category(rec['subject'], rec['body'])
+            else:
+                rec['category'] = auto_category(rec['subject'], rec['body'])
+            if '_imported' in prev:
+                rec['_imported'] = prev['_imported']
+        else:
+            rec['category'] = auto_category(rec['subject'], rec['body'])
+            rec['category_manual'] = False
+            rec['status'] = '待处理'
+            rec['tag'] = ''
+            rec['note'] = ''
+            rec['star'] = False
+            rec['read'] = False
+            rec['_imported'] = datetime.now(CST).strftime('%Y/%m/%d %H:%M')
+        merged.append(rec)
+    # 保留完全由人工录入、云端邮箱里不存在的邮件
+    fetched_ids = {r['_mid'] for r in merged}
+    for r in existing:
+        if isinstance(r, dict) and r.get('_mid') and r['_mid'] not in fetched_ids:
+            if r.get('_manual_entry'):
+                merged.append(r)
+    merged.sort(key=lambda r: str(r.get('date') or ''), reverse=True)
+    return merged
+
+
+def connect_imap():
+    host = os.environ.get('IMAP_HOST', '').strip()
+    user = os.environ.get('IMAP_USER', '').strip()
+    pwd = os.environ.get('IMAP_PASS', '')
+    if not (host and user and pwd):
+        raise RuntimeError('未配置 IMAP_HOST / IMAP_USER / IMAP_PASS，请在 GitHub Actions Secrets 中设置')
+    port = int(os.environ.get('IMAP_PORT') or '993')
+    use_ssl = os.environ.get('IMAP_SSL', '1').strip() != '0'
+    if use_ssl:
+        conn = imaplib.IMAP4_SSL(host, port)
+    else:
+        conn = imaplib.IMAP4(host, port)
+        conn.starttls()
+    conn.login(user, pwd)
+    return conn
+
+
+def fetch_mails():
+    conn = connect_imap()
+    try:
+        folder = os.environ.get('IMAP_FOLDER') or 'INBOX'
+        status, _ = conn.select(folder, readonly=True)
+        if status != 'OK':
+            raise RuntimeError('无法选择邮箱文件夹: ' + folder)
+        days = int(os.environ.get('IMAP_SEARCH_DAYS') or '30')
+        criteria = 'ALL' if days <= 0 else '(SINCE "%s")' % (datetime.now(CST) - timedelta(days=days)).strftime('%d-%b-%Y')
+        status, data = conn.search(None, criteria)
+        if status != 'OK':
+            raise RuntimeError('搜索邮件失败')
+        ids = (data[0] or b'').split()
+        limit = int(os.environ.get('MAIL_MAX') or '300')
+        ids = ids[-limit:]
+        records = []
+        for mid_bytes in reversed(ids):
+            try:
+                status, msg_data = conn.fetch(mid_bytes, '(RFC822)')
+                if status != 'OK' or not msg_data or not msg_data[0]:
+                    continue
+                raw = msg_data[0][1]
+                msg = email.message_from_bytes(raw)
+                frm = decode_hdr(msg.get('From'))
+                to = decode_hdr(msg.get('To'))
+                subject = decode_hdr(msg.get('Subject')) or '(无主题)'
+                date_str = fmt_date(msg.get('Date'))
+                body = extract_body(msg)
+                rec = {
+                    '_mid': make_mid(msg, frm, subject, date_str),
+                    'message_id': decode_hdr(msg.get('Message-ID') or ''),
+                    'from': frm,
+                    'to': to,
+                    'subject': subject,
+                    'date': date_str,
+                    'snippet': re.sub(r'\s+', ' ', body)[:200],
+                    'body': body[:5000],
+                }
+                records.append(rec)
+            except Exception as exc:
+                print('跳过一封解析失败的邮件:', exc, file=sys.stderr)
+        return records
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+        try:
+            conn.logout()
+        except Exception:
+            pass
+
+
+def main():
+    if not (os.environ.get('IMAP_HOST') and os.environ.get('IMAP_USER') and os.environ.get('IMAP_PASS')):
+        print('IMAP Secrets 未配置，跳过拉取，保留现有 mails.json')
+        return 0
+    fetched = fetch_mails()
+    existing = load_existing()
+    merged = merge_records(fetched, existing)
+    with open(OUT_PATH, 'w', encoding='utf-8') as f:
+        json.dump(merged, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    print('邮件拉取完成：本次 %d 封，累计 %d 封' % (len(fetched), len(merged)))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print('邮件拉取失败: %s' % exc, file=sys.stderr)
+        sys.exit(1)
