@@ -354,6 +354,24 @@ a:hover{color:var(--primary-600)}
 .io-detail-grid .v{color:var(--neutral-800);word-break:break-word}
 .io-detail-grid .full{grid-column:1/-1}
 
+/* ===== 角色与账号权限配置 ===== */
+.ac-tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--neutral-100)}
+.ac-tab{padding:8px 18px;cursor:pointer;font-size:13px;color:var(--neutral-500);border-bottom:2px solid transparent;user-select:none}
+.ac-tab.active{color:var(--primary-600);border-bottom-color:var(--primary-400);font-weight:600}
+.ac-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ac-matrix{width:100%;border-collapse:collapse;font-size:12px}
+.ac-matrix th,.ac-matrix td{padding:8px 10px;border-bottom:1px solid var(--neutral-100);text-align:center}
+.ac-matrix th:first-child,.ac-matrix td:first-child{text-align:left;min-width:220px}
+.ac-matrix thead th{background:var(--neutral-50);position:sticky;top:0;font-weight:600;color:var(--neutral-700);z-index:1}
+.ac-matrix tr.ac-group td{background:#f1f6fc;color:var(--primary-600);font-weight:600;text-align:left;font-size:11px;letter-spacing:.5px}
+.ac-matrix input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--primary-400)}
+.ac-role-head{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:96px}
+.ac-role-head .ac-ops{display:flex;gap:4px}
+.ac-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;background:#dcfce7;color:#15803d}
+.ac-badge.off{background:#fee2e2;color:#b91c1c}
+.ac-lock{color:var(--neutral-400);font-size:10px}
+.ac-user-table td,.ac-user-table th{padding:9px 12px}
+
 </style>
 </head>
 <body>
@@ -394,6 +412,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item active" data-view="ledger" onclick="switchView('ledger')" title="设备台账"><span class="nav-ico">🖥️</span><span class="nav-txt">设备台账</span></a>
     <a class="nav-item" data-view="thirdparty" onclick="switchView('thirdparty')" title="第三方系统账号管理"><span class="nav-ico">🔗</span><span class="nav-txt">第三方系统账号管理</span></a>
     <a class="nav-item" data-view="itops" onclick="switchView('itops')" title="IT运维清单"><span class="nav-ico">📋</span><span class="nav-txt">IT运维清单</span></a>
+    <a class="nav-item" data-view="access" onclick="switchView('access')" title="角色与账号权限"><span class="nav-ico">🔐</span><span class="nav-txt">角色与账号权限</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
   <div class="sidebar-foot">v20260926f</div>
@@ -565,7 +584,7 @@ a:hover{color:var(--primary-600)}
 <div class="modal">
 <div class="modal-header"><h3 id="ioDetailTitle">运维记录详情</h3><button class="modal-close" onclick="closeIoDetail()" aria-label="关闭">✕</button></div>
 <div class="modal-body"><div class="io-detail-grid" id="ioDetailBody"></div></div>
-<div class="modal-footer"><button class="btn btn-secondary" onclick="closeIoDetail()">关闭</button><button class="btn btn-primary" onclick="editIoFromDetail()">编辑</button></div>
+<div class="modal-footer"><button class="btn btn-secondary" onclick="closeIoDetail()">关闭</button><button class="btn btn-primary" id="ioDetailEditBtn" onclick="editIoFromDetail()">编辑</button></div>
 </div>
 </div>
 
@@ -599,8 +618,59 @@ a:hover{color:var(--primary-600)}
 </div>
 </div>
 
+<!-- 权限：角色与账号配置 -->
+<div id="view-access" style="display:none">
+  <div class="io-stat-row" id="acStatRow"></div>
+  <div class="section-card">
+    <div class="ac-tabs">
+      <div class="ac-tab active" id="acTabRole" onclick="acSwitchTab('role')">角色权限矩阵</div>
+      <div class="ac-tab" id="acTabUser" onclick="acSwitchTab('user')">账号管理</div>
+    </div>
+    <div id="acPaneRole">
+      <div class="ac-bar">
+        <button class="btn btn-primary btn-sm" onclick="acOpenRoleModal()">+ 新增角色</button>
+        <span style="font-size:11px;color:var(--neutral-400)">勾选即生效；「管理员」为内置角色，始终拥有全部权限且不可删除</span>
+      </div>
+      <div style="overflow:auto"><table class="ac-matrix" id="acMatrix"></table></div>
+    </div>
+    <div id="acPaneUser" style="display:none">
+      <div class="ac-bar">
+        <button class="btn btn-primary btn-sm" onclick="acOpenUserModal()">+ 新增账号</button>
+        <span style="font-size:11px;color:var(--neutral-400)">密码按 SHA-256 存储；停用后该账号无法登录</span>
+      </div>
+      <div class="table-wrapper" id="acUserTable"></div>
+    </div>
+  </div>
+</div>
+
 </div><!-- /main-col -->
 </div><!-- /app-body -->
+</div>
+
+<!-- 权限：角色弹窗 -->
+<div class="modal-overlay" id="acRoleModal" role="dialog" aria-modal="true" aria-label="角色设置">
+<div class="modal" style="max-width:420px">
+<div class="modal-header"><h3 id="acRoleTitle">新增角色</h3><button class="modal-close" onclick="acCloseRoleModal()" aria-label="关闭">✕</button></div>
+<div class="modal-body"><div class="form-group"><label>角色名称</label><input id="acRoleName" placeholder="如：部门主管"></div></div>
+<div class="modal-footer"><button class="btn btn-secondary" onclick="acCloseRoleModal()">取消</button><button class="btn btn-primary" onclick="acSaveRole()">保存</button></div>
+</div>
+</div>
+
+<!-- 权限：账号弹窗 -->
+<div class="modal-overlay" id="acUserModal" role="dialog" aria-modal="true" aria-label="账号设置">
+<div class="modal" style="max-width:480px">
+<div class="modal-header"><h3 id="acUserTitle">新增账号</h3><button class="modal-close" onclick="acCloseUserModal()" aria-label="关闭">✕</button></div>
+<div class="modal-body">
+<form class="form-grid" id="acUserForm">
+  <div class="form-group"><label>用户名</label><input id="acUserName" placeholder="登录用账号，如 zhangsan"></div>
+  <div class="form-group"><label>姓名</label><input id="acUserDisplayName" placeholder="如：张三"></div>
+  <div class="form-group"><label>密码</label><input type="password" id="acUserPwd" placeholder="新增必填，编辑留空则不改密码"></div>
+  <div class="form-group"><label>角色</label><select id="acUserRole"></select></div>
+  <div class="form-group"><label>状态</label><select id="acUserEnabled"><option value="1">启用</option><option value="0">停用</option></select></div>
+</form>
+</div>
+<div class="modal-footer"><button class="btn btn-secondary" onclick="acCloseUserModal()">取消</button><button class="btn btn-primary" onclick="acSaveUser()">保存</button></div>
+</div>
 </div>
 
 <!-- Edit Modal -->
@@ -5166,7 +5236,22 @@ function sha256(msg) {
   return hex;
 }
 
-var USERS = {"admin": {"pwd": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9", "name": "管理员", "role": "admin"}, "user": {"pwd": "e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446", "name": "普通用户", "role": "user"}};
+var USERS = {"admin": {"pwd": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9", "name": "管理员", "role": "admin", "enabled": true}, "user": {"pwd": "e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446", "name": "普通用户", "role": "editor", "enabled": true}};
+// ===== 角色与账号权限：可配置权限矩阵 =====
+var ACCOUNTS_KEY = 'ledger_accounts_config';
+var ACCOUNTS_SHA = null;
+var ACCOUNTS_DIRTY = false;
+var ACCOUNTS = {version:1, roles:[], users:[]};
+var AC_EDIT_ROLE = null;
+var AC_EDIT_USER = null;
+var AC_PERM_GROUPS = [
+  {title:'菜单访问', items:[['view_ledger','设备台账'],['view_thirdparty','第三方系统账号管理'],['view_itops','IT运维清单'],['view_access','角色与账号权限']]},
+  {title:'设备台账', items:[['ledger_add','新增/编辑设备、导入'],['ledger_del','删除设备'],['ledger_waste','报废确认/撤销/恢复'],['ledger_export','导出CSV']]},
+  {title:'第三方系统账号管理', items:[['tp_edit','新增/编辑人员与账号'],['tp_status','账号启用/停用'],['tp_del','删除账号'],['tp_export','导出CSV']]},
+  {title:'IT运维清单', items:[['io_add','新增/编辑问题'],['io_del','删除问题'],['io_export','导出CSV']]},
+  {title:'全局', items:[['view_logs','查看操作日志'],['access_manage','管理角色与账号']]}
+];
+var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.items.forEach(function(it){ a.push(it[0]); }); }); return a; })();
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 var OP_LOGS_SHA = null;
@@ -5759,6 +5844,7 @@ function refreshLogPanel() {
 }
 
 function showLogPanel() {
+  if(!requirePerm('view_logs','当前角色无查看操作日志权限')) return;
   var list = document.getElementById('logListFull');
   if(opLogs.length === 0) {
     list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--neutral-400)">暂无操作记录</div>';
@@ -5779,6 +5865,7 @@ function closeLogPanel() {
 }
 
 function exportLogs() {
+  if(!requirePerm('view_logs','当前角色无查看操作日志权限')) return;
   var csv = '\uFEFF时间,用户,操作,目标,详情,IP\n';
   opLogs.slice().sort(function(a,b){ return logTime(b) - logTime(a); }).forEach(function(l) {
     csv += [l.time, l.user, l.action, l.target, l.detail||'', l.ip||''].map(function(v){ var s=String(v); if(s.includes(',')||s.includes('"')) s='"'+s.replace(/"/g,'""')+'"'; return s; }).join(',') + '\n';
@@ -5790,7 +5877,7 @@ function exportLogs() {
   a.click();
   showToast('日志已导出', 'success');
 }
-function clearLogs() { opLogs = []; localStorage.removeItem('ledger_op_logs'); closeLogPanel(); showToast('日志已清空', 'success'); }
+function clearLogs() { if(!requirePerm('view_logs','当前角色无查看操作日志权限')) return; opLogs = []; localStorage.removeItem('ledger_op_logs'); closeLogPanel(); showToast('日志已清空', 'success'); }
 
 // ===== 登录 =====
 function doLogin() {
@@ -5801,7 +5888,7 @@ function doLogin() {
   try {
     var hash = sha256(p);
     var user = USERS[u];
-    if(!user || user.pwd !== hash) { err.textContent='用户名或密码错误'; return; }
+    if(!user || user.enabled===false || user.pwd !== hash) { err.textContent='用户名或密码错误'; return; }
     LOGIN_USER = {username:u, name:user.name, role:user.role};
     // 安全：只记住用户名用于回填，不持久化任何密码/哈希，避免拿到本地存储即可登录
     localStorage.setItem(TOKEN_KEY, JSON.stringify({u:u}));
@@ -5814,7 +5901,8 @@ function showApp(user) {
   document.getElementById('appWrap').style.display='block';
   document.getElementById('headerAvatar').textContent = user.name[0];
   document.getElementById('headerUserName').textContent = user.name;
-  document.getElementById('headerUserRole').textContent = user.role==='admin'?'管理员':'普通用户';
+  document.getElementById('headerUserRole').textContent = acRoleName(user.role);
+  acApplyMenuPerms();
   updateStats();
   updateFilters();
   render();
@@ -5822,6 +5910,7 @@ function showApp(user) {
   refreshLogPanel();
   loadThirdParty();   // 加载第三方系统账号管理（localStorage + 云端 thirdparty.json）
   loadITOps();        // 加载 IT运维清单（localStorage + 同域 itops.json）
+  loadAccountsConfig(); // 加载角色与账号权限配置（localStorage + 同域 accounts.json）
   applySidebarState();
   startAutoSync(); // 每30秒自动检查云端更新
 }
@@ -5974,7 +6063,9 @@ function render() {
   if(currentPage > totalPages) currentPage = totalPages;
   var start = (currentPage-1)*size;
   var page = filtered.slice(start, start+size);
-  var isAdmin = LOGIN_USER && LOGIN_USER.role === 'admin';
+  var canEdit = hasPerm('ledger_add');
+  var canDel = hasPerm('ledger_del');
+  var canWaste = hasPerm('ledger_waste');
 
   function thSort(field, label, width) {
     var arrow = '';
@@ -6027,16 +6118,16 @@ function render() {
       // 定位键用稳定 _uid：序号/资产编号都可能重复或被修改，只有 _uid 终身不变，
       // 用它 find 才能精确命中这一行，杜绝"点这行删那行"。
       var rid = idArg(ensureUid(r)['_uid']);
-      var ops = '<button class="btn-icon" onclick="editDevice(\''+rid+'\')" title="编辑" aria-label="编辑">✏</button>';
+      var ops = canEdit ? '<button class="btn-icon" onclick="editDevice(\''+rid+'\')" title="编辑" aria-label="编辑">✏</button>' : '';
       if(st === '待报废') {
-        if(isAdmin) ops += '<button class="btn-icon" onclick="confirmScrap(\''+rid+'\')" title="确认已报废" aria-label="确认已报废">✅</button>';
-        ops += '<button class="btn-icon" onclick="cancelWaste(\''+rid+'\')" title="撤销待报废" aria-label="撤销待报废">↩</button>';
+        if(canWaste) ops += '<button class="btn-icon" onclick="confirmScrap(\''+rid+'\')" title="确认已报废" aria-label="确认已报废">✅</button>'
+          + '<button class="btn-icon" onclick="cancelWaste(\''+rid+'\')" title="撤销待报废" aria-label="撤销待报废">↩</button>';
       } else if(st === '已报废') {
-        if(isAdmin) ops += '<button class="btn-icon" onclick="restoreDevice(\''+rid+'\')" title="恢复在用" aria-label="恢复在用">↩</button>';
+        if(canWaste) ops += '<button class="btn-icon" onclick="restoreDevice(\''+rid+'\')" title="恢复在用" aria-label="恢复在用">↩</button>';
       } else {
-        ops += '<button class="btn-icon" onclick="wasteDevice(\''+rid+'\')" title="标记待报废" aria-label="标记待报废">♻</button>';
+        if(canWaste) ops += '<button class="btn-icon" onclick="wasteDevice(\''+rid+'\')" title="标记待报废" aria-label="标记待报废">♻</button>';
       }
-      if(isAdmin) ops += '<button class="btn-icon danger" onclick="confirmDelete(\''+rid+'\')" title="删除" aria-label="删除">🗑</button>';
+      if(canDel) ops += '<button class="btn-icon danger" onclick="confirmDelete(\''+rid+'\')" title="删除" aria-label="删除">🗑</button>';
       return '<tr>'+
         '<td title="'+esc(pos)+'" style="overflow:hidden;text-overflow:ellipsis">'+esc(pos)+'</td>'+
         '<td><span class="status-badge '+(isPersonal?'pending':'active')+'">'+esc(ppLabel)+'</span></td>'+
@@ -6125,7 +6216,7 @@ function filterByCard(action) {
 
 // ===== CRUD =====
 function openModal(id) {
-  if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
+  if(!requirePerm('ledger_add','当前角色无新增/编辑设备权限')) return;
   editingId = id || null;
   var foundRec = id ? DATA.find(function(d){return d['_uid']===id;}) : null;
   document.getElementById('modalTitle').textContent = foundRec
@@ -6148,6 +6239,7 @@ function editDevice(id) { openModal(id); }
 function closeModal() { document.getElementById('editModal').classList.remove('active'); }
 
 function saveDevice() {
+  if(!requirePerm('ledger_add','当前角色无新增/编辑设备权限')) return;
   var form = document.getElementById('editForm');
   var fd = new FormData(form);
   var obj = {};
@@ -6196,7 +6288,7 @@ function saveDevice() {
 }
 
 function confirmDelete(id) {
-  if(!LOGIN_USER || LOGIN_USER.role !== 'admin') { showToast('仅管理员可删除', 'error'); return; }
+  if(!requirePerm('ledger_del','当前角色无删除设备权限')) return;
   var del = DATA.find(function(d){return d['_uid']===id;});
   document.getElementById('confirmMsg').textContent = '确认删除 #'+(del?del['序号']:id)+' '+(del?del['资产编号']:'')+' ('+(del?del['当前位置']:'')+')？';
   document.getElementById('confirmDialog').classList.add('active');
@@ -6232,7 +6324,7 @@ function openWasteModal(id, mode) {
 }
 
 function wasteDevice(id) {
-  if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
+  if(!requirePerm('ledger_waste','当前角色无报废管理权限')) return;
   var r = DATA.find(function(d){return d['_uid']===id;});
   if(!r) return;
   if(getStatus(r) === '已报废') { showToast('该设备已报废', 'error'); return; }
@@ -6240,7 +6332,7 @@ function wasteDevice(id) {
 }
 
 function confirmScrap(id) {
-  if(!LOGIN_USER || LOGIN_USER.role !== 'admin') { showToast('仅管理员可确认报废', 'error'); return; }
+  if(!requirePerm('ledger_waste','当前角色无报废管理权限')) return;
   openWasteModal(id, 'confirm');
 }
 
@@ -6269,7 +6361,7 @@ function executeWaste() {
 }
 
 function cancelWaste(id) {
-  if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
+  if(!requirePerm('ledger_waste','当前角色无报废管理权限')) return;
   var r = DATA.find(function(d){return d['_uid']===id;});
   if(!r) return;
   delete r['资产状态']; delete r['报废日期']; delete r['报废原因'];
@@ -6280,7 +6372,7 @@ function cancelWaste(id) {
 }
 
 function restoreDevice(id) {
-  if(!LOGIN_USER || LOGIN_USER.role !== 'admin') { showToast('仅管理员可恢复', 'error'); return; }
+  if(!requirePerm('ledger_waste','当前角色无报废管理权限')) return;
   var r = DATA.find(function(d){return d['_uid']===id;});
   if(!r) return;
   delete r['资产状态']; delete r['报废日期']; delete r['报废原因'];
@@ -6292,6 +6384,7 @@ function restoreDevice(id) {
 
 // ===== 导出/导入 =====
 function exportCSV() {
+  if(!requirePerm('ledger_export','当前角色无导出权限')) return;
   var filtered = getFilteredData();
   var csv = '\uFEFF' + FIELDS.join(',') + '\n';
   filtered.forEach(function(r){
@@ -6343,7 +6436,7 @@ function naturalCompare(a, b) {
 }
 
 function importData(input) {
-  if(!LOGIN_USER) { showToast('请先登录', 'error'); return; }
+  if(!requirePerm('ledger_add','当前角色无导入数据权限')) return;
   var file = input.files[0];
   if(!file) return;
   var ext = file.name.split('.').pop().toLowerCase();
@@ -6415,6 +6508,10 @@ document.getElementById('tpModal').addEventListener('click', function(e){ if(e.t
 // ===================== 第三方系统管理模块 =====================
 // 左侧菜单视图切换：设备台账 / 第三方系统管理 / IT运维清单
 function switchView(view) {
+  if(view!=='ledger' && !hasPerm('view_'+view)){
+    showToast('当前角色无权访问该模块','error');
+    return;
+  }
   currentView = view;
   document.querySelectorAll('.sidebar .nav-item').forEach(function(a){ a.classList.remove('active'); });
   var nav = document.querySelector('.sidebar .nav-item[data-view="'+view+'"]');
@@ -6422,11 +6519,14 @@ function switchView(view) {
   var ledger = document.getElementById('view-ledger');
   var tp = document.getElementById('view-thirdparty');
   var io = document.getElementById('view-itops');
+  var ac = document.getElementById('view-access');
   if(ledger) ledger.style.display = (view==='ledger')?'block':'none';
   if(tp) tp.style.display = (view==='thirdparty')?'block':'none';
   if(io) io.style.display = (view==='itops')?'block':'none';
+  if(ac) ac.style.display = (view==='access')?'block':'none';
   if(view === 'thirdparty') renderTpAccounts();
   else if(view === 'itops') renderITOps();
+  else if(view === 'access') acRenderAll();
   else render();
 }
 
@@ -6587,8 +6687,8 @@ function tpPersonRowHtml(p) {
     + '<td>'+esc(p.hasPhoto||'无')+'</td>'
     + '<td><span class="tp-count">'+n+'</span></td>'
     + '<td>'+statusHtml+'</td>'
-    + '<td><button class="btn-icon" title="编辑人员基本信息" onclick="event.stopPropagation();openTpPersonModal(\''+pid+'\')">✎</button>'
-    + '<button class="btn-icon" title="新增该人员账号" onclick="event.stopPropagation();openTpModal(null,\''+pid+'\')">＋</button></td>'
+    + '<td>'+(hasPerm('tp_edit')?'<button class="btn-icon" title="编辑人员基本信息" onclick="event.stopPropagation();openTpPersonModal(\''+pid+'\')">✎</button>'
+    + '<button class="btn-icon" title="新增该人员账号" onclick="event.stopPropagation();openTpModal(null,\''+pid+'\')">＋</button>':'')+'</td>'
     + '</tr>';
   if(expanded) {
     row += '<tr class="tp-detail-row"><td colspan="10"><div class="tp-detail">'+tpPersonDetailHtml(p)+'</div></td></tr>';
@@ -6612,14 +6712,14 @@ function tpPersonDetailHtml(p) {
     }
     var selEn = a.status==='启用' ? ' selected' : '';
     var selDis = a.status==='停用' ? ' selected' : '';
-    var ro = (LOGIN_USER && LOGIN_USER.role==='admin') ? '' : ' disabled';
+    var ro = hasPerm('tp_status') ? '' : ' disabled';
     var statusCell = '<select class="tp-status-select '+stCls+'" onchange="setTpAccountStatus(\''+sid+'\',this.value)"'+ro+'>'
       + '<option value="启用"'+selEn+'>启用</option>'
       + '<option value="停用"'+selDis+'>停用</option>'
       + '</select>';
     var ops = '<div class="row-actions">'
-      + '<button class="btn-icon" onclick="event.stopPropagation();openTpModal(\''+sid+'\')" title="编辑">✏</button>'
-      + '<button class="btn-icon danger" onclick="event.stopPropagation();deleteTpAccount(\''+sid+'\')" title="删除">🗑</button>'
+      + (hasPerm('tp_edit')?'<button class="btn-icon" onclick="event.stopPropagation();openTpModal(\''+sid+'\')" title="编辑">✏</button>':'')
+      + (hasPerm('tp_del')?'<button class="btn-icon danger" onclick="event.stopPropagation();deleteTpAccount(\''+sid+'\')" title="删除">🗑</button>':'')
       + '</div>';
     return '<tr>'
       + '<td><span class="tp-tag '+famc+'">'+esc(fam)+'</span></td>'
@@ -6639,7 +6739,7 @@ function tpPersonDetailHtml(p) {
 
 // 行内下拉直接切换账号启用/停用（免进编辑弹窗）
 function setTpAccountStatus(id, status) {
-  if(!LOGIN_USER || LOGIN_USER.role!=='admin'){ showToast('仅管理员可修改状态','error'); return; }
+  if(!requirePerm('tp_status','当前角色无账号启停权限')) return;
   var idx = tpAccounts.findIndex(function(x){ return x.id===id; });
   if(idx<0) return;
   if(tpAccounts[idx].status === status) return;
@@ -6700,8 +6800,7 @@ function tpRenderBasicInfo(b) {
     + '</div>';
 }
 function openTpModal(id, empId, basicArg) {
-  if(!LOGIN_USER){ showToast('请先登录','error'); return; }
-  if(LOGIN_USER.role!=='admin'){ showToast('仅管理员可管理账号','error'); return; }
+  if(!requirePerm('tp_edit','当前角色无管理第三方账号权限')) return;
   populateTpFilters();
   tpEditingId = id || null;
   tpModalEmpId = empId || null;
@@ -6746,8 +6845,7 @@ function tpFieldValP(n){ var el=document.querySelector('#tpPersonForm [name="'+n
 function tpFieldSetP(n,v){ var el=document.querySelector('#tpPersonForm [name="'+n+'"]'); if(el) el.value=v||''; }
 // 新增账号向导第 1 步：先录入人员基本信息
 function openTpAddPerson() {
-  if(!LOGIN_USER){ showToast('请先登录','error'); return; }
-  if(LOGIN_USER.role!=='admin'){ showToast('仅管理员可管理账号','error'); return; }
+  if(!requirePerm('tp_edit','当前角色无管理第三方账号权限')) return;
   tpPersonEditId = null;            // null 表示「新增」而非「编辑」
   tpNewBasic = null;
   document.getElementById('tpPersonModalTitle').textContent = '新增人员基本信息（第 1 步 / 共 2 步）';
@@ -6761,8 +6859,7 @@ function openTpAddPerson() {
 }
 // 编辑已有人员基本信息（行内「✎」触发）
 function openTpPersonModal(empId) {
-  if(!LOGIN_USER){ showToast('请先登录','error'); return; }
-  if(LOGIN_USER.role!=='admin'){ showToast('仅管理员可修改','error'); return; }
+  if(!requirePerm('tp_edit','当前角色无管理第三方账号权限')) return;
   var p = tpAccounts.find(function(a){ return a.empId===empId; });
   if(!p) return;
   tpPersonEditId = empId;
@@ -6785,7 +6882,7 @@ function closeTpPersonModal(){
   tpNewBasic = null;               // 取消则丢弃暂存的向导数据
 }
 function saveTpPerson() {
-  if(!LOGIN_USER || LOGIN_USER.role!=='admin'){ showToast('仅管理员可修改','error'); closeTpPersonModal(); return; }
+  if(!requirePerm('tp_edit','当前角色无管理第三方账号权限')){ closeTpPersonModal(); return; }
   var name = tpFieldValP('name').trim();
   if(!name){ showToast('请填写姓名','error'); return; }
   var empId = tpFieldValP('empId').trim();
@@ -6817,7 +6914,7 @@ function saveTpPerson() {
 }
 
 function saveTpAccount() {
-  if(!LOGIN_USER || LOGIN_USER.role!=='admin'){ showToast('仅管理员可修改','error'); closeTpModal(); return; }
+  if(!requirePerm('tp_edit','当前角色无管理第三方账号权限')){ closeTpModal(); return; }
   var subsystem = tpFieldVal('subsystem');
   if(!subsystem){ showToast('请选择子系统','error'); return; }
   // 基本信息按来源携带：编辑取账号本身，新增向导取第 1 步暂存；均不可在账号弹窗内修改
@@ -6862,7 +6959,7 @@ function saveTpAccount() {
 }
 
 function deleteTpAccount(id) {
-  if(!LOGIN_USER || LOGIN_USER.role!=='admin'){ showToast('仅管理员可删除','error'); return; }
+  if(!requirePerm('tp_del','当前角色无删除第三方账号权限')) return;
   var a = tpAccounts.find(function(x){ return x.id===id; });
   if(!a) return;
   document.getElementById('confirmMsg').textContent = '确认删除账号「'+(a.name||'')+' · '+(a.subsystem||'')+'」？此操作不可撤销。';
@@ -6878,6 +6975,7 @@ function deleteTpAccount(id) {
 }
 
 function exportTpCSV() {
+  if(!requirePerm('tp_export','当前角色无导出权限')) return;
   if(tpAccounts.length === 0){ showToast('暂无数据可导出','error'); return; }
   var headers = ['系统','子系统','科室','岗位','姓名','工号','职称','是否有照片','账号','状态','新增/修改日期','有效期止','备注'];
   var csv = '﻿' + headers.join(',') + '\n';
@@ -7196,8 +7294,8 @@ function renderITOps(){
         + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);vertical-align:top"><div class="io-desc">'+ioEsc(r['问题描述'])+'</div>'+reasonHtml+'</td>'
         + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'
           + '<span class="io-op" onclick="openIoDetail(\''+r._uid+'\')">详情</span>'
-          + '<span class="io-op" onclick="openIoEdit(\''+r._uid+'\')">编辑</span>'
-          + '<span class="io-op del" onclick="delIoRecord(\''+r._uid+'\')">删除</span>'
+          + (hasPerm('io_add')?'<span class="io-op" onclick="openIoEdit(\''+r._uid+'\')">编辑</span>':'')
+          + (hasPerm('io_del')?'<span class="io-op del" onclick="delIoRecord(\''+r._uid+'\')">删除</span>':'')
         + '</td></tr>';
     });
     html += '</tbody></table>';
@@ -7240,6 +7338,7 @@ function syncIoFold(){
 function toggleIoQuick(){ var q=document.getElementById('ioQuick'); q.classList.toggle('open'); syncIoFold(); }
 function toggleIoMore(){ var m=document.getElementById('ioMore'); m.classList.toggle('open'); document.getElementById('ioMoreBtn').textContent = m.classList.contains('open')?'收起更多字段 ▴':'更多字段 ▾'; }
 function openIoQuickAndFocus(){
+  if(!requirePerm('io_add','当前角色无新增/编辑运维问题权限')) return;
   document.getElementById('ioQuick').classList.add('open');
   syncIoFold();
   var d=document.getElementById('ioDesc'); if(d) d.focus();
@@ -7285,6 +7384,7 @@ function ioCalcDurations(){
   set('响应耗时（分）',d.respCost); set('完成耗时（分）',d.finishCost); set('工时（天）',d.manDay);
 }
 function saveIoRecord(){
+  if(!requirePerm('io_add','当前角色无新增/编辑运维问题权限')) return;
   var reason = document.getElementById('ioReason').value.trim();
   var desc = document.getElementById('ioDesc').value.trim();
   if(!desc){ showToast('请填写问题描述','error'); document.getElementById('ioDesc').focus(); return; }
@@ -7353,6 +7453,7 @@ function editIoFromDetail(){ var uid=ioDetailUid; closeIoDetail(); if(uid) openI
 
 // 编辑
 function openIoEdit(uid){
+  if(!requirePerm('io_add','当前角色无新增/编辑运维问题权限')) return;
   var r=itops.find(function(x){ return x._uid===uid; });
   if(!r) return;
   ioEditingUid=uid;
@@ -7374,6 +7475,7 @@ function openIoEdit(uid){
 }
 function closeIoEdit(){ document.getElementById('ioEditModal').classList.remove('active'); ioEditingUid=null; }
 function saveIoEdit(){
+  if(!requirePerm('io_add','当前角色无新增/编辑运维问题权限')) return;
   var r=itops.find(function(x){ return x._uid===ioEditingUid; });
   if(!r) return;
   ioCalcDurations(); // 保存前刷新一次自动计算值
@@ -7404,6 +7506,7 @@ function saveIoEdit(){
 
 // 删除（点哪行删哪行：按 _uid 精确定位）
 function delIoRecord(uid){
+  if(!requirePerm('io_del','当前角色无删除运维问题权限')) return;
   var r=itops.find(function(x){ return x._uid===uid; });
   if(!r) return;
   document.getElementById('confirmMsg').textContent = '确认删除 #'+(r['No.']||'')+' '+r['问题描述']+'？';
@@ -7419,6 +7522,7 @@ function delIoRecord(uid){
 
 // 导出 CSV（全部字段）
 function exportIoCSV(){
+  if(!requirePerm('io_export','当前角色无导出权限')) return;
   var rows=ioGetFiltered();
   var esc=function(v){ var s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
   var csv='\uFEFF'+ITOps_FIELDS.map(esc).join(',')+'\n';
@@ -7463,6 +7567,258 @@ function syncIOToGitHub(callback){
     });
 }
 
+// ===== 角色与账号权限配置 =====
+function acGetRole(id){ return (ACCOUNTS.roles||[]).find(function(r){ return r.id===id; }); }
+function acRoleName(id){ var r=acGetRole(id); return r?r.name:(id==='admin'?'管理员':'普通用户'); }
+function hasPerm(code){
+  if(!LOGIN_USER) return false;
+  if(LOGIN_USER.role==='admin') return true; // 内置管理员始终全权限，避免配置失误锁死系统
+  var r=acGetRole(LOGIN_USER.role);
+  return !!(r && r.perms && r.perms[code]);
+}
+function requirePerm(code, msg){
+  if(!LOGIN_USER){ showToast('请先登录','error'); return false; }
+  if(!hasPerm(code)){ showToast(msg||'当前角色无此操作权限','error'); return false; }
+  return true;
+}
+function acSyncUsers(){
+  USERS={};
+  (ACCOUNTS.users||[]).forEach(function(u){
+    USERS[u.username]={pwd:u.pwd,name:u.name,role:u.role,enabled:u.enabled!==false};
+  });
+  try{ var s=localStorage.getItem(TOKEN_KEY); if(s){ var o=JSON.parse(s); if(o&&o.u&&USERS[o.u]) document.getElementById('loginUser').value=o.u; } }catch(e){}
+}
+function acApplyMenuPerms(){
+  document.querySelectorAll('.sidebar .nav-item').forEach(function(a){
+    var v=a.getAttribute('data-view');
+    a.style.display = (v==='ledger'||hasPerm('view_'+v)) ? '' : 'none';
+  });
+  var logBtn=document.querySelector('.header-user [onclick="showLogPanel()"]');
+  if(logBtn) logBtn.style.display = hasPerm('view_logs') ? '' : 'none';
+  var map=[
+    ['#view-ledger [onclick="openModal()"]','ledger_add'],
+    ['#view-ledger [onclick*="importFile"]','ledger_add'],
+    ['#view-ledger [onclick="exportCSV()"]','ledger_export'],
+    ['#view-thirdparty [onclick="openTpAddPerson()"]','tp_edit'],
+    ['#view-thirdparty [onclick="exportTpCSV()"]','tp_export'],
+    ['#view-itops [onclick="openIoQuickAndFocus()"]','io_add'],
+    ['#view-itops [onclick="exportIoCSV()"]','io_export'],
+    ['#view-itops .io-quick','io_add'],
+    ['#ioDetailEditBtn','io_add']
+  ];
+  map.forEach(function(pair){
+    var el=document.querySelector(pair[0]);
+    if(el) el.style.display = hasPerm(pair[1]) ? '' : 'none';
+  });
+  if(LOGIN_USER && currentView!=='ledger' && !hasPerm('view_'+currentView)){
+    var fallback=['ledger','thirdparty','itops','access'].find(function(v){ return v==='ledger'||hasPerm('view_'+v); });
+    switchView(fallback||'ledger');
+  }
+}
+function acRenderAll(){
+  if(LOGIN_USER) document.getElementById('headerUserRole').textContent=acRoleName(LOGIN_USER.role);
+  acApplyMenuPerms();
+  acRenderStats();
+  acRenderMatrix();
+  acRenderUsers();
+}
+function acRenderStats(){
+  var row=document.getElementById('acStatRow'); if(!row) return;
+  var users=ACCOUNTS.users||[];
+  var on=users.filter(function(u){ return u.enabled!==false; }).length;
+  var items=[['角色数',(ACCOUNTS.roles||[]).length],['账号总数',users.length],['启用中',on],['已停用',users.length-on]];
+  row.innerHTML=items.map(function(it){ return '<div class="io-stat" style="cursor:default"><div class="n">'+it[1]+'</div><div class="l">'+it[0]+'</div></div>'; }).join('');
+}
+function acRenderMatrix(){
+  var tbl=document.getElementById('acMatrix'); if(!tbl) return;
+  var roles=ACCOUNTS.roles||[];
+  var h='<thead><tr><th>权限项</th>'+roles.map(function(r){
+    return '<th><div class="ac-role-head"><span>'+ioEsc(r.name)+'</span>'+
+      (r.id==='admin'?'<span class="ac-lock">内置 · 全权限</span>':'<span class="ac-ops"><button class="btn-icon" title="重命名" onclick="acOpenRoleModal(\''+r.id+'\')">✎</button><button class="btn-icon danger" title="删除角色" onclick="acDelRole(\''+r.id+'\')">🗑</button></span>')+
+      '</div></th>';
+  }).join('')+'</tr></thead><tbody>';
+  AC_PERM_GROUPS.forEach(function(g){
+    h+='<tr class="ac-group"><td colspan="'+(roles.length+1)+'">'+ioEsc(g.title)+'</td></tr>';
+    g.items.forEach(function(it){
+      var code=it[0], label=it[1];
+      h+='<tr><td>'+ioEsc(label)+'</td>'+roles.map(function(r){
+        var checked = r.id==='admin' || (r.perms && r.perms[code]);
+        var dis = r.id==='admin' ? ' disabled' : '';
+        return '<td><input type="checkbox" '+(checked?'checked':'')+dis+' onchange="acTogglePerm(\''+r.id+'\',\''+code+'\',this.checked)"></td>';
+      }).join('')+'</tr>';
+    });
+  });
+  tbl.innerHTML=h+'</tbody>';
+}
+function acTogglePerm(roleId, code, checked){
+  var r=acGetRole(roleId); if(!r||r.id==='admin') return;
+  if(!requirePerm('access_manage','当前角色无权限修改角色权限')){ acRenderMatrix(); return; }
+  if(!r.perms) r.perms={};
+  r.perms[code]=!!checked;
+  acSaveConfig();
+  showToast('权限已更新','success');
+}
+function acSwitchTab(tab){
+  document.getElementById('acTabRole').classList.toggle('active',tab==='role');
+  document.getElementById('acTabUser').classList.toggle('active',tab==='user');
+  document.getElementById('acPaneRole').style.display=tab==='role'?'block':'none';
+  document.getElementById('acPaneUser').style.display=tab==='user'?'block':'none';
+}
+function acRenderUsers(){
+  var box=document.getElementById('acUserTable'); if(!box) return;
+  var users=ACCOUNTS.users||[];
+  var h='<table class="ac-user-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">用户名</th><th style="text-align:left">姓名</th><th style="text-align:left">角色</th><th>状态</th><th style="text-align:right">操作</th></tr></thead><tbody>';
+  users.forEach(function(u){
+    var self = LOGIN_USER && LOGIN_USER.username===u.username;
+    h+='<tr><td class="mono">'+ioEsc(u.username)+'</td><td>'+ioEsc(u.name||'')+'</td><td>'+ioEsc(acRoleName(u.role))+'</td>'+
+      '<td><span class="ac-badge'+(u.enabled===false?' off':'')+'">'+(u.enabled===false?'停用':'启用')+'</span></td>'+
+      '<td style="text-align:right"><button class="btn-icon" title="编辑" onclick="acOpenUserModal(\''+ioEsc(u.username)+'\')">✎</button>'+
+      '<button class="btn-icon" title="'+(u.enabled===false?'启用':'停用')+'" '+(self?'disabled ':'')+'onclick="acToggleUser(\''+ioEsc(u.username)+'\')">'+(u.enabled===false?'✅':'⏸')+'</button>'+
+      '<button class="btn-icon danger" title="删除" '+(self?'disabled ':'')+'onclick="acDelUser(\''+ioEsc(u.username)+'\')">🗑</button></td></tr>';
+  });
+  box.innerHTML=h+'</tbody></table>';
+}
+function acOpenRoleModal(id){
+  if(!requirePerm('access_manage')) return;
+  AC_EDIT_ROLE=id||null;
+  document.getElementById('acRoleTitle').textContent=id?'重命名角色':'新增角色';
+  var r=id?acGetRole(id):null;
+  document.getElementById('acRoleName').value=r?r.name:'';
+  document.getElementById('acRoleModal').classList.add('active');
+}
+function acCloseRoleModal(){ document.getElementById('acRoleModal').classList.remove('active'); AC_EDIT_ROLE=null; }
+function acSaveRole(){
+  if(!requirePerm('access_manage')) return;
+  var name=document.getElementById('acRoleName').value.trim();
+  if(!name){ showToast('请填写角色名称','error'); return; }
+  if(AC_EDIT_ROLE){
+    var r=acGetRole(AC_EDIT_ROLE); if(r) r.name=name;
+  } else {
+    var id='role_'+Date.now().toString(36);
+    var perms={}; AC_ALL_PERMS.forEach(function(c){ perms[c]=false; });
+    ACCOUNTS.roles.push({id:id,name:name,builtin:false,perms:perms});
+  }
+  acSaveConfig(); acCloseRoleModal(); showToast('角色已保存','success');
+}
+function acDelRole(id){
+  if(!requirePerm('access_manage')) return;
+  var r=acGetRole(id); if(!r||r.builtin||id==='admin'){ showToast('内置角色不可删除','error'); return; }
+  if((ACCOUNTS.users||[]).some(function(u){ return u.role===id; })){ showToast('仍有账号使用该角色，请先调整账号角色','error'); return; }
+  ACCOUNTS.roles=ACCOUNTS.roles.filter(function(x){ return x.id!==id; });
+  acSaveConfig(); showToast('角色已删除','success');
+}
+function acOpenUserModal(username){
+  if(!requirePerm('access_manage')) return;
+  AC_EDIT_USER=username||null;
+  var u=username?(ACCOUNTS.users||[]).find(function(x){ return x.username===username; }):null;
+  document.getElementById('acUserTitle').textContent=u?'编辑账号':'新增账号';
+  document.getElementById('acUserName').value=u?u.username:'';
+  document.getElementById('acUserName').disabled=!!u;
+  document.getElementById('acUserDisplayName').value=u?(u.name||''):'';
+  document.getElementById('acUserPwd').value='';
+  document.getElementById('acUserRole').innerHTML=(ACCOUNTS.roles||[]).map(function(r){ return '<option value="'+ioEsc(r.id)+'">'+ioEsc(r.name)+'</option>'; }).join('');
+  document.getElementById('acUserRole').value=u?u.role:'viewer';
+  document.getElementById('acUserEnabled').value=(!u||u.enabled!==false)?'1':'0';
+  document.getElementById('acUserModal').classList.add('active');
+}
+function acCloseUserModal(){ document.getElementById('acUserModal').classList.remove('active'); AC_EDIT_USER=null; }
+function acSaveUser(){
+  if(!requirePerm('access_manage')) return;
+  var uname=document.getElementById('acUserName').value.trim();
+  var name=document.getElementById('acUserDisplayName').value.trim();
+  var pwd=document.getElementById('acUserPwd').value;
+  var role=document.getElementById('acUserRole').value;
+  var enabled=document.getElementById('acUserEnabled').value==='1';
+  if(!uname||!name){ showToast('请填写用户名和姓名','error'); return; }
+  if(!acGetRole(role)){ showToast('请选择有效的角色','error'); return; }
+  if(!/^[a-zA-Z0-9_.-]+$/.test(uname)){ showToast('用户名仅支持字母、数字、下划线、点、横线','error'); return; }
+  if(AC_EDIT_USER){
+    var u=(ACCOUNTS.users||[]).find(function(x){ return x.username===AC_EDIT_USER; });
+    if(!u) return;
+    u.name=name; u.role=role; u.enabled=enabled;
+    if(pwd) u.pwd=sha256(pwd);
+    if(LOGIN_USER && LOGIN_USER.username===u.username) LOGIN_USER.name=name;
+  } else {
+    if(!pwd){ showToast('新增账号必须设置密码','error'); return; }
+    if((ACCOUNTS.users||[]).some(function(x){ return x.username===uname; })){ showToast('该用户名已存在','error'); return; }
+    ACCOUNTS.users.push({username:uname,name:name,pwd:sha256(pwd),role:role,enabled:enabled});
+  }
+  acSaveConfig(); acCloseUserModal(); showToast('账号已保存','success');
+}
+function acToggleUser(username){
+  if(!requirePerm('access_manage')) return;
+  var u=(ACCOUNTS.users||[]).find(function(x){ return x.username===username; });
+  if(!u) return;
+  if(LOGIN_USER && LOGIN_USER.username===username){ showToast('不能停用当前登录账号','error'); return; }
+  u.enabled=(u.enabled===false);
+  acSaveConfig(); showToast(u.enabled?'账号已启用':'账号已停用','success');
+}
+function acDelUser(username){
+  if(!requirePerm('access_manage')) return;
+  if(LOGIN_USER && LOGIN_USER.username===username){ showToast('不能删除当前登录账号','error'); return; }
+  var u=(ACCOUNTS.users||[]).find(function(x){ return x.username===username; });
+  if(u && u.role==='admin'){
+    var admins=(ACCOUNTS.users||[]).filter(function(x){ return x.role==='admin'&&x.enabled!==false; });
+    if(admins.length<=1){ showToast('至少保留一个启用的管理员账号','error'); return; }
+  }
+  ACCOUNTS.users=ACCOUNTS.users.filter(function(x){ return x.username!==username; });
+  acSaveConfig(); showToast('账号已删除','success');
+}
+function acLoadConfigFromOrigin(){
+  return fetch('./accounts.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(cfg){
+      if(cfg && Array.isArray(cfg.roles) && Array.isArray(cfg.users)){
+        ACCOUNTS=cfg;
+        localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS));
+        acSyncUsers(); acRenderAll();
+      }
+    }).catch(function(){});
+}
+function loadAccountsConfig(){
+  var hasLocal=false;
+  try{
+    var s=localStorage.getItem(ACCOUNTS_KEY);
+    if(s){ var o=JSON.parse(s); if(o&&Array.isArray(o.roles)&&o.roles.length&&Array.isArray(o.users)){ ACCOUNTS=o; hasLocal=true; } }
+  }catch(e){}
+  acSyncUsers();
+  if(!hasLocal) acLoadConfigFromOrigin();
+  else acRenderAll();
+  acSyncFromCloud();
+}
+function acSyncFromCloud(){
+  if(!GH_TOKEN) return;
+  fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json?ref=main&t='+Date.now(),{
+    headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(info){ ACCOUNTS_SHA=info.sha; })
+    .catch(function(){});
+}
+function acSaveConfig(){
+  ACCOUNTS_DIRTY=true;
+  localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS));
+  acSyncUsers(); acRenderAll();
+  acPushToGitHub();
+}
+function acPushToGitHub(){
+  if(!GH_TOKEN) return;
+  var b64;
+  try{ b64=utf8ToBase64(JSON.stringify(ACCOUNTS,null,2)+'\n'); }catch(e){ return; }
+  var payload={message:'chore: 更新角色与账号权限配置',content:b64};
+  if(ACCOUNTS_SHA) payload.sha=ACCOUNTS_SHA;
+  fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json',{
+    method:'PUT',headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(payload)
+  }).then(function(r){ if(r.status===200||r.status===201) return r.json(); if(r.status===422){ var e=new Error('conflict'); e.conflict=true; throw e; } throw new Error('HTTP '+r.status); })
+    .then(function(j){ try{ ACCOUNTS_SHA=j.content.sha; }catch(e){} ACCOUNTS_DIRTY=false; })
+    .catch(function(){
+      if(!ACCOUNTS_SHA) return;
+      fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json?ref=main',{headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}})
+        .then(function(r){ return r.json(); })
+        .then(function(info){ ACCOUNTS_SHA=info.sha; payload.sha=ACCOUNTS_SHA; return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json',{method:'PUT',headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(payload)}); })
+        .then(function(r){ if(r.ok) ACCOUNTS_DIRTY=false; })
+        .catch(function(){});
+    });
+}
 
 </script>
 
