@@ -417,7 +417,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224g</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224h</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -440,7 +440,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261224g</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224h</div>
 </aside>
 
 <div class="main-col">
@@ -5319,7 +5319,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261224g';
+var APP_VERSION = 'v20261224h';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7955,6 +7955,12 @@ function mlNormalize(r){
   r.body = String(r.body||'');
   return r;
 }
+function mlNormalizeCloud(cloudArr){
+  var out = (cloudArr||[]).map(mlNormalize).filter(Boolean);
+  out = out.filter(function(r){ return ML_EXCLUDED_SENDERS.indexOf(mlSenderAddr(r.from))<0; });
+  out.sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
+  return out;
+}
 function mlMerge(localArr, cloudArr){
   var old = {};
   (localArr||[]).forEach(function(r){ if(r && r._mid) old[r._mid]=r; });
@@ -7996,7 +8002,8 @@ function mlLoadFromOrigin(){
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(cloud){
       if(!Array.isArray(cloud)) return;
-      mails = mlMerge(mails, cloud);
+      // 云端是权威数据：本地无待同步改动时直接以云端为准，避免旧缓存覆盖批量标记
+      mails = MAILS_DIRTY ? mlMerge(mails, cloud) : mlNormalizeCloud(cloud);
       try{ localStorage.setItem(MAILS_KEY, JSON.stringify(mails)); }catch(e){}
       renderMails();
     }).catch(function(){});
@@ -8018,7 +8025,7 @@ function mlSave(){
 function mlPushToGitHub(callback){
   if(!GH_TOKEN){ if(callback) callback(false); return; }
   var b64;
-  try{ b64 = utf8ToBase64(JSON.stringify(mails,null,2)+'\n'); }catch(e){ if(callback) callback(false); return; }
+  try{ b64 = utf8ToBase64(JSON.stringify(mails)+'\n'); }catch(e){ if(callback) callback(false); return; }
   var payload = {message:'chore: 更新邮件分类标记', content:b64};
   if(MAILS_SHA) payload.sha = MAILS_SHA;
   function doPut(){
@@ -8034,7 +8041,7 @@ function mlPushToGitHub(callback){
           .then(function(info){
             MAILS_SHA=info.sha; payload.sha=MAILS_SHA;
             try{ var cloud=JSON.parse(base64ToUtf8(info.content.replace(/\s/g,''))); if(Array.isArray(cloud)) mails=mlMerge(mails,cloud); }catch(e){}
-            payload.content=utf8ToBase64(JSON.stringify(mails,null,2)+'\n');
+            payload.content=utf8ToBase64(JSON.stringify(mails)+'\n');
             return doPut();
           })
           .then(function(j){ try{ MAILS_SHA=j.content.sha; }catch(e){} MAILS_DIRTY=false; if(callback) callback(true); })
@@ -8097,7 +8104,7 @@ function renderMails(){
   var canEdit=hasPerm('mail_edit');
   if(!total){
     wrap.innerHTML='<div style="padding:36px;text-align:center;color:var(--neutral-400);line-height:1.8">'
-      + (mails.length ? '没有符合筛选条件的邮件' : '暂无邮件。配置 GitHub Secrets（IMAP_HOST / IMAP_USER / IMAP_PASS）后，点「🔄 收取邮件」自动拉取，或等待每小时定时任务。')
+      + (mails.length ? '没有符合筛选条件的邮件' : '正在加载邮件数据，请稍候…（若长时间无数据，点「🔄 刷新列表」重试）')
       + '</div>';
   } else {
     var h='<table class="tp-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'
