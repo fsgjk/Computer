@@ -415,7 +415,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224a</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224b</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -438,7 +438,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261224a</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224b</div>
 </aside>
 
 <div class="main-col">
@@ -5316,7 +5316,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261224a';
+var APP_VERSION = 'v20261224b';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7904,15 +7904,14 @@ var ML_CATS = ['设备报修','账号权限','软件故障','网络问题','通�
 var ML_STATUS = ['待处理','处理中','已完结','已忽略'];
 // 与 fetch_mails.py 保持同一套关键词规则
 var ML_RULES = [
-  ['设备报修', ['电脑','打印机','显示器','键盘','鼠标','开机','蓝屏','死机','硬件','维修','换机','笔记本','主机','故障','报修','无法开机','投影']],
-  ['账号权限', ['账号','帐号','密码','权限','登录','登陆','开通','停用','解锁','重置','域账号','AD账号','邮箱容量','共享邮箱']],
-  ['软件故障', ['软件','安装','卸载','升级','报错','崩溃','Office','VPN','杀毒','浏览器','钉钉','企业微信','Excel','Word','系统更新','许可证']],
-  ['网络问题', ['网络','WiFi','WIFI','无线','网线','IP地址','断网','连不上','网速','交换机','路由器','内网']],
-  ['通知审批', ['通知','公告','会议','审批','报销','请假','排班','制度','签到','统计表','填报','截止']]
+  ['设备报修', ['电脑','打印机','显示器','键盘','鼠标','开机','蓝屏','死机','硬件','维修','换机','笔记本','主机','报修','投影','复印机','扫描仪','UPS']],
+  ['账号权限', ['账号','帐号','密码','权限','登录','登陆','开通','停用','解锁','重置','单点登录','域账号','AD账号','邮箱容量','共享邮箱']],
+  ['软件故障', ['无法显示','打不开','无法访问','报错','崩溃','故障','异常','软件','安装','卸载','升级','Office','VPN','杀毒','浏览器','钉钉','企业微信','Excel','Word','系统更新','许可证','工单号']],
+  ['网络问题', ['断网','连不上','网速','WiFi','WIFI','无线','网线','IP地址','交换机','路由器','外网访问','无法连接','网络故障']],
+  ['通知审批', ['通知','公告','会议','审批','报销','请假','排班','制度','签到','统计表','填报','截止','周报','例会','提醒','推送','数据修改单','调整单','结算','合同','概要','申请','审核','方案','清单','月报','计划','资料收集','动态']]
 ];
 function mlAutoCat(subject, body){
-  var text = String(subject||'') + '\n' + String(body||'');
-  var low = text.toLowerCase();
+  var low = String(subject||'').toLowerCase();
   for(var i=0;i<ML_RULES.length;i++){
     for(var j=0;j<ML_RULES[i][1].length;j++){
       if(low.indexOf(ML_RULES[i][1][j].toLowerCase())>=0) return ML_RULES[i][0];
@@ -8213,7 +8212,7 @@ function mlToggleRules(){
   if(!bar) return;
   bar.style.display=mlRulesOpen?'block':'none';
   if(mlRulesOpen){
-    bar.innerHTML='<div class="ml-rules"><b>自动分类规则</b>（按优先级匹配主题与正文，人工修改后不再被自动覆盖）：<br>'
+    bar.innerHTML='<div class="ml-rules"><b>自动分类规则</b>（按优先级匹配邮件主题，未命中归「其他」；人工修改后不再被自动覆盖）：<br>'
       + ML_RULES.map(function(x){ return '<b>'+ioEsc(x[0])+'</b>：'+x[1].slice(0,10).map(ioEsc).join('、'); }).join('<br>')
       + '<br><b>其他</b>：未命中上述关键词。<br><b>收取方式</b>：GitHub Actions 每小时自动 IMAP 收取（凭据在 GitHub Secrets），也可点「🔄 收取邮件」立即触发。'
       + '</div>';
