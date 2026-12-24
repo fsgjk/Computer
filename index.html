@@ -326,12 +326,6 @@ a:hover{color:var(--primary-600)}
 .ml-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:0.5px solid var(--neutral-100);font-size:11px;color:var(--neutral-400)}
 
 /* ===== IT运维清单 ===== */
-.io-stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
-.io-stat{background:#fff;border:0.5px solid var(--neutral-100);border-radius:var(--radius-lg);padding:14px 18px;cursor:pointer;transition:transform .15s,border-color .15s}
-.io-stat:hover{transform:translateY(-1px);border-color:var(--primary-300)}
-.io-stat.active{border-color:var(--primary-400);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
-.io-stat .n{font-size:24px;font-weight:600;line-height:1.1;color:var(--neutral-800)}
-.io-stat .l{font-size:12px;color:var(--neutral-400);margin-top:5px}
 .io-quick{background:#fff;border:1px solid var(--neutral-100);border-radius:var(--radius-lg);padding:0;margin-bottom:14px;overflow:hidden}
 .io-quick-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none}
 .io-quick-head b{font-size:13px;font-weight:600;color:var(--primary-600)}
@@ -367,10 +361,6 @@ a:hover{color:var(--primary-600)}
 .io-rs{font-size:11px;color:#92400e;background:#fffbeb;border-left:2px solid #fbbf24;padding:3px 8px;margin-top:5px;max-width:420px;white-space:normal;line-height:1.5;border-radius:0 4px 4px 0}
 .io-op{color:var(--primary-600);cursor:pointer;font-size:12px;margin-right:10px;white-space:nowrap}
 .io-op.del{color:var(--danger-600)}
-.io-paginate{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:11px;color:var(--neutral-400);gap:8px;flex-wrap:wrap}
-.io-pages{display:flex;gap:4px;align-items:center}
-.io-pages button{min-width:28px;height:28px;border:0.5px solid var(--neutral-100);border-radius:var(--radius-sm);background:#fff;cursor:pointer;font-size:12px;color:var(--neutral-600)}
-.io-pages button.active{background:var(--primary-400);color:#fff;border-color:var(--primary-400)}
 .io-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:12px}
 .io-detail-grid .k{color:var(--neutral-400);display:block;font-size:11px;margin-bottom:2px}
 .io-detail-grid .v{color:var(--neutral-800);word-break:break-word}
@@ -412,7 +402,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224k</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224l</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -435,7 +425,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261224k</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224l</div>
 </aside>
 
 <div class="main-col">
@@ -534,7 +524,7 @@ a:hover{color:var(--primary-600)}
 
 <!-- ===== IT运维清单 ===== -->
 <div class="content-area" id="view-itops" style="display:none">
-  <div class="io-stat-row" id="ioStatRow"></div>
+  <section class="metrics-row" id="ioStatRow" aria-label="运维概览指标"></section>
 
   <!-- 快速新增：默认收起 -->
   <div class="io-quick" id="ioQuick">
@@ -590,12 +580,12 @@ a:hover{color:var(--primary-600)}
     <select id="ioFilterType" onchange="ioClearDoneFilter()" aria-label="类型筛选"><option value="">全部类型</option><option>故障</option><option>需求</option><option>操作</option></select>
     <select id="ioFilterCat" onchange="ioClearDoneFilter()" aria-label="分类筛选"><option value="">全部分类</option></select>
     <select id="ioFilterLevel" onchange="ioClearDoneFilter()" aria-label="等级筛选"><option value="">全部等级</option><option>高</option><option>中</option><option>低</option></select>
-    <button class="btn btn-primary btn-sm" onclick="openIoQuickAndFocus()">+ 新增问题</button>
-    <button class="btn btn-secondary btn-sm" onclick="exportIoCSV()">📥 导出CSV</button>
+    <button class="btn btn-primary" onclick="openIoQuickAndFocus()">+ 新增问题</button>
+    <button class="btn btn-secondary" onclick="exportIoCSV()">📥 导出CSV</button>
   </div>
-  <div class="section-card" style="overflow:auto">
+  <div class="section-card" style="overflow:hidden">
     <div class="table-wrapper" id="ioTableWrap"><div style="text-align:center;padding:40px;color:var(--neutral-400)">加载中...</div></div>
-    <div class="io-paginate" id="ioPaginate"></div>
+    <div class="pagination" id="ioPaginate"></div>
   </div>
 </div>
 
@@ -5317,7 +5307,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261224k';
+var APP_VERSION = 'v20261224l';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7306,13 +7296,22 @@ function ioUpdateStats(){
   });
   var row = document.getElementById('ioStatRow');
   if(!row) return;
-  var items = [['all','全部记录'],['故障','故障'],['需求','需求'],['操作','操作'],['undone','未完结']];
+  var items = [
+    ['all','全部记录','blue','历史运维记录'],
+    ['故障','故障','red','故障类问题'],
+    ['需求','需求','amber','需求类问题'],
+    ['操作','操作','cyan','操作类事项'],
+    ['undone','未完结','green','待继续跟进']
+  ];
   var curType = document.getElementById('ioFilterType').value || '';
   row.innerHTML = items.map(function(it){
     var k=it[0], label=it[1], n=counts[k]||0;
     var active = (k==='undone') ? (ioDoneFilter==='undone')
                : (ioDoneFilter==='' && curType===k);
-    return '<div class="io-stat'+(active?' active':'')+'" onclick="ioStatClick(\''+k+'\')"><div class="n">'+n+'</div><div class="l">'+label+'</div></div>';
+    return '<div class="metric-card tp-stat-clickable'+(active?' active':'')+'" title="点击筛选：'+label+'" onclick="ioStatClick(\''+k+'\')">'
+      + '<div class="metric-label"><span class="metric-dot '+it[2]+'"></span>'+label+'</div>'
+      + '<div class="metric-value">'+n+'<span class="metric-unit">条</span></div>'
+      + '<div class="metric-sub">'+it[3]+'</div></div>';
   }).join('');
 }
 function ioStatClick(k){
@@ -7335,22 +7334,23 @@ function renderITOps(){
   if(!wrap) return;
   var all = ioGetFiltered();
   var total = all.length;
-  var pages = Math.max(1, Math.ceil(total/ioPageSize));
+  var size = ioPageSize > 0 ? ioPageSize : Math.max(1, total);
+  var pages = Math.max(1, Math.ceil(total/size));
   if(ioPage>pages) ioPage=pages;
-  var start = (ioPage-1)*ioPageSize;
-  var page = all.slice(start, start+ioPageSize);
+  var start = (ioPage-1)*size;
+  var page = all.slice(start, start+size);
   if(!total){
     wrap.innerHTML = '<div style="padding:30px;text-align:center;color:var(--neutral-400)">暂无记录</div>';
   } else {
-    var html = '<table class="tp-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">No.</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left;color:var(--primary-600)">提出时间 ↓</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">提出人</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">类型</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">分类</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">等级</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left;background:#fffbeb">问题描述 / 原因＋处理方案</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">操作</th>'
+    var html = '<table class="tp-table"><thead><tr>'
+      + '<th>No.</th>'
+      + '<th style="color:var(--primary-600)">提出时间 ↓</th>'
+      + '<th>提出人</th>'
+      + '<th>类型</th>'
+      + '<th>分类</th>'
+      + '<th>等级</th>'
+      + '<th style="background:#fffbeb">问题描述 / 原因＋处理方案</th>'
+      + '<th>操作</th>'
       + '</tr></thead><tbody>';
     page.forEach(function(r){
       var tp = r['类型']==='故障'?'f':(r['类型']==='需求'?'r':'o');
@@ -7358,14 +7358,14 @@ function renderITOps(){
       var reason = (r['问题原因+处理方案']||'').replace(/\n+/g,' ');
       var reasonHtml = reason ? '<div class="io-rs" title="'+ioEsc(r['问题原因+处理方案'])+'">'+ioEsc(reason.length>70?reason.slice(0,70)+'…':reason)+'</div>' : '<div class="io-rs" style="color:#b91c1c">（未填写原因＋方案）</div>';
       html += '<tr>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['No.'])+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['提出时间'])+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['提出人'])+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><span class="io-tag '+tp+'">'+ioEsc(r['类型'])+'</span></td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r['分类'])+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><span class="io-tag '+lv+'">'+ioEsc(r['故障等级'])+'</span></td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);vertical-align:top"><div class="io-desc">'+ioEsc(r['问题描述'])+'</div>'+reasonHtml+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'
+        + '<td>'+ioEsc(r['No.'])+'</td>'
+        + '<td>'+ioEsc(r['提出时间'])+'</td>'
+        + '<td>'+ioEsc(r['提出人'])+'</td>'
+        + '<td><span class="io-tag '+tp+'">'+ioEsc(r['类型'])+'</span></td>'
+        + '<td>'+ioEsc(r['分类'])+'</td>'
+        + '<td><span class="io-tag '+lv+'">'+ioEsc(r['故障等级'])+'</span></td>'
+        + '<td style="white-space:normal;max-width:480px;vertical-align:top"><div class="io-desc">'+ioEsc(r['问题描述'])+'</div>'+reasonHtml+'</td>'
+        + '<td>'
           + '<span class="io-op" onclick="openIoDetail(\''+r._uid+'\')">详情</span>'
           + (hasPerm('io_add')?'<span class="io-op" onclick="openIoEdit(\''+r._uid+'\')">编辑</span>':'')
           + (hasPerm('io_del')?'<span class="io-op del" onclick="delIoRecord(\''+r._uid+'\')">删除</span>':'')
@@ -7376,19 +7376,27 @@ function renderITOps(){
   }
   // 分页
   var pag = document.getElementById('ioPaginate');
-  var s = Math.max(1, ioPage-3), e = Math.min(pages, s+6);
-  if(e-s<5) s = Math.max(1, e-5);
-  var ph = '<button '+(ioPage===1?'disabled':'')+' onclick="ioGoPage('+(ioPage-1)+')">◀</button>';
+  var ph=''; var maxB=7;
+  var s=Math.max(1,ioPage-3), e=Math.min(pages,s+maxB-1);
+  if(e-s<maxB-1) s=Math.max(1,e-maxB+1);
+  ph += '<button '+(ioPage===1?'disabled':'')+' onclick="ioGoPage('+(ioPage-1)+')" aria-label="上一页">◀</button>';
   for(var i=s;i<=e;i++) ph += '<button class="'+(i===ioPage?'active':'')+'" onclick="ioGoPage('+i+')">'+i+'</button>';
-  ph += '<button '+(ioPage===pages?'disabled':'')+' onclick="ioGoPage('+(ioPage+1)+')">▶</button>';
-  pag.innerHTML = '<span>共 <strong>'+total+'</strong> 条，第 '+ioPage+'/'+pages+' 页　每页 <select class="io-in" style="padding:3px 6px" onchange="ioChangeSize(this.value)">'
+  ph += '<button '+(ioPage===pages?'disabled':'')+' onclick="ioGoPage('+(ioPage+1)+')" aria-label="下一页">▶</button>';
+  var pageInfo=(ioPageSize>0)
+    ? ('共 <strong>'+total+'</strong> 条记录，第 '+ioPage+'/'+pages+' 页')
+    : ('共 <strong>'+total+'</strong> 条记录，全部显示');
+  pag.innerHTML='<div class="pagination-info">'+pageInfo+' &nbsp; 每页 <select onchange="ioChangeSize(this.value)">'
     + '<option value="10"'+(ioPageSize===10?' selected':'')+'>10条</option>'
     + '<option value="20"'+(ioPageSize===20?' selected':'')+'>20条</option>'
     + '<option value="50"'+(ioPageSize===50?' selected':'')+'>50条</option>'
-    + '</select></span><div class="io-pages">'+ph+'</div>';
+    + '<option value="100"'+(ioPageSize===100?' selected':'')+'>100条</option>'
+    + '<option value="200"'+(ioPageSize===200?' selected':'')+'>200条</option>'
+    + '<option value="500"'+(ioPageSize===500?' selected':'')+'>500条</option>'
+    + '<option value="-1"'+(ioPageSize<0?' selected':'')+'>全部</option>'
+    + '</select></div>' + (ioPageSize>0 ? '<div class="pagination-btns">'+ph+'</div>' : '');
 }
 function ioGoPage(p){ ioPage=p; renderITOps(); }
-function ioChangeSize(v){ ioPageSize=parseInt(v)||10; ioPage=1; renderITOps(); }
+function ioChangeSize(v){ ioPageSize=parseInt(v); if(!ioPageSize||ioPageSize<0) ioPageSize=-1; ioPage=1; renderITOps(); }
 function ioClearDoneFilter(debounce){
   ioDoneFilter='';
   if(debounce){ clearTimeout(ioSearchTimer); ioSearchTimer=setTimeout(function(){ ioPage=1; renderITOps(); },250); }
