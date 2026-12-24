@@ -57,6 +57,21 @@ def sender_addr(s):
     m = re.search(r'<([^>]+)>', s or '')
     return (m.group(1) if m else (s or '')).strip().lower()
 
+
+def addr_list(s):
+    """提取字符串中所有邮箱地址（小写）"""
+    return [a.lower() for a in re.findall(r'[\w.+-]+@[\w.-]+', s or '')]
+
+
+def recipient_type(to, cc, self_addr):
+    """区分发给我的 / 抄给我的 / 其他（群组或密送）"""
+    me = (self_addr or '').strip().lower()
+    if me and me in addr_list(to):
+        return '收件'
+    if me and me in addr_list(cc):
+        return '抄送'
+    return '其他'
+
 # 脱敏：避免邮件正文中的密钥被提交到公开仓库（同时防止 GitHub Secret Scanning 拦截）
 SECRET_PATTERNS = [
     re.compile(r'sk-[A-Za-z0-9_-]{20,}'),
@@ -284,6 +299,7 @@ def fetch_mails():
                 msg = email.message_from_bytes(raw)
                 frm = decode_hdr(msg.get('From'))
                 to = decode_hdr(msg.get('To'))
+                cc = decode_hdr(msg.get('Cc'))
                 subject = decode_hdr(msg.get('Subject')) or '(无主题)'
                 date_str = fmt_date(msg.get('Date'))
                 body = extract_body(msg)
@@ -292,6 +308,8 @@ def fetch_mails():
                     'message_id': decode_hdr(msg.get('Message-ID') or ''),
                     'from': frm,
                     'to': to,
+                    'cc': cc,
+                    'recv_type': recipient_type(to, cc, os.environ.get('IMAP_USER', '')),
                     'subject': redact_secrets(subject),
                     'date': date_str,
                     'snippet': redact_secrets(re.sub(r'\s+', ' ', body)[:200]),
