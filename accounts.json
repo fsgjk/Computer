@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "id": "admin",
+      "name": "管理员",
+      "builtin": true,
+      "perms": {
+        "view_ledger": true,
+        "view_thirdparty": true,
+        "view_itops": true,
+        "view_access": true,
+        "ledger_add": true,
+        "ledger_del": true,
+        "ledger_waste": true,
+        "ledger_export": true,
+        "tp_edit": true,
+        "tp_status": true,
+        "tp_del": true,
+        "tp_export": true,
+        "io_add": true,
+        "io_del": true,
+        "io_export": true,
+        "view_logs": true,
+        "access_manage": true
+      }
+    },
+    {
+      "id": "editor",
+      "name": "运维编辑",
+      "builtin": false,
+      "perms": {
+        "view_ledger": true,
+        "view_thirdparty": true,
+        "view_itops": true,
+        "view_access": false,
+        "ledger_add": true,
+        "ledger_del": false,
+        "ledger_waste": false,
+        "ledger_export": true,
+        "tp_edit": false,
+        "tp_status": false,
+        "tp_del": false,
+        "tp_export": true,
+        "io_add": true,
+        "io_del": false,
+        "io_export": true,
+        "view_logs": false,
+        "access_manage": false
+      }
+    },
+    {
+      "id": "viewer",
+      "name": "只读查看",
+      "builtin": false,
+      "perms": {
+        "view_ledger": true,
+        "view_thirdparty": true,
+        "view_itops": true,
+        "view_access": false,
+        "ledger_add": false,
+        "ledger_del": false,
+        "ledger_waste": false,
+        "ledger_export": true,
+        "tp_edit": false,
+        "tp_status": false,
+        "tp_del": false,
+        "tp_export": true,
+        "io_add": false,
+        "io_del": false,
+        "io_export": true,
+        "view_logs": false,
+        "access_manage": false
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "name": "管理员",
+      "pwd": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+      "role": "admin",
+      "enabled": true
+    },
+    {
+      "username": "user",
+      "name": "普通用户",
+      "pwd": "e606e38b0d8c19b24cf0ee3808183162ea7cd63ff7912dbb22b5e803286b4446",
+      "role": "editor",
+      "enabled": true
+    }
+  ]
+}
