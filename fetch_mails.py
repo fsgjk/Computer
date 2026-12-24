@@ -47,6 +47,22 @@ CATEGORY_RULES = [
 ]
 CATEGORY_DEFAULT = '其他'
 
+# 脱敏：避免邮件正文中的密钥被提交到公开仓库（同时防止 GitHub Secret Scanning 拦截）
+SECRET_PATTERNS = [
+    re.compile(r'sk-[A-Za-z0-9_-]{20,}'),
+    re.compile(r'gh[pousr]_[A-Za-z0-9]{30,}'),
+    re.compile(r'github_pat_[A-Za-z0-9_]{30,}'),
+    re.compile(r'AKIA[0-9A-Z]{16}'),
+]
+
+
+def redact_secrets(s):
+    if not s:
+        return s
+    for p in SECRET_PATTERNS:
+        s = p.sub('[REDACTED]', s)
+    return s
+
 
 def decode_hdr(s):
     if not s:
@@ -259,10 +275,10 @@ def fetch_mails():
                     'message_id': decode_hdr(msg.get('Message-ID') or ''),
                     'from': frm,
                     'to': to,
-                    'subject': subject,
+                    'subject': redact_secrets(subject),
                     'date': date_str,
-                    'snippet': re.sub(r'\s+', ' ', body)[:200],
-                    'body': body[:5000],
+                    'snippet': redact_secrets(re.sub(r'\s+', ' ', body)[:200]),
+                    'body': redact_secrets(body[:5000]),
                 }
                 records.append(rec)
             except Exception as exc:
