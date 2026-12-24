@@ -417,7 +417,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224e</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224f</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -440,7 +440,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261224e</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224f</div>
 </aside>
 
 <div class="main-col">
@@ -5319,7 +5319,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261224e';
+var APP_VERSION = 'v20261224f';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7916,7 +7916,7 @@ var ML_RULES = [
 var MAIL_SELF_ADDR = 'fangmin.shen@fsg.com.cn';
 // 发件人过滤规则（按邮箱地址精确匹配，与 fetch_mails.py 保持一致）
 var ML_EXCLUDED_SENDERS = ['cathay-noreply@e.cathaypacific.com']; // 直接过滤，不入库
-var ML_IGNORED_SENDERS = ['health@fsg.com.cn'];                   // 入库但默认状态为「已忽略」
+var ML_IGNORED_SENDERS = ['health@fsg.com.cn','info@fsg.com.cn']; // 入库但默认状态为「已忽略」
 function mlRecvType(r){
   if(r.recv_type==='收件'||r.recv_type==='抄送'||r.recv_type==='其他') return r.recv_type;
   var me=MAIL_SELF_ADDR.toLowerCase();
