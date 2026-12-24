@@ -304,7 +304,6 @@ a:hover{color:var(--primary-600)}
 .tp-bi-item b,.tp-basic-readonly b{color:var(--neutral-800);font-weight:600}
 
 /* ===== 邮件分类标记 ===== */
-.ml-stat-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
 .ml-cat{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap}
 .ml-cat-c0{background:#fee2e2;color:#b91c1c}.ml-cat-c1{background:#dbeafe;color:#1d4ed8}
 .ml-cat-c2{background:#fef3c7;color:#92400e}.ml-cat-c3{background:#e0e7ff;color:#4338ca}
@@ -319,7 +318,6 @@ a:hover{color:var(--primary-600)}
 .ml-star{cursor:pointer;font-size:15px;color:#cbd5e1;user-select:none}
 .ml-star.on{color:#f59e0b}
 .ml-row{cursor:pointer}
-.ml-row:hover td{background:#f8fafc}
 .ml-subject{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .ml-from{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ml-body{white-space:pre-wrap;word-break:break-word;background:#f8fafc;border:0.5px solid var(--neutral-100);border-radius:var(--radius-sm);padding:12px;font-size:12px;line-height:1.6;max-height:320px;overflow:auto;color:var(--neutral-700)}
@@ -417,7 +415,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224i</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224j</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -440,7 +438,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261224i</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224j</div>
 </aside>
 
 <div class="main-col">
@@ -669,8 +667,8 @@ a:hover{color:var(--primary-600)}
 </div>
 
 <!-- ===== 邮件分类标记 ===== -->
-<div id="view-mails" style="display:none">
-  <div class="ml-stat-row io-stat-row" id="mlStatRow"></div>
+<div class="content-area" id="view-mails" style="display:none">
+  <section class="metrics-row" id="mlStatRow" aria-label="邮件概览指标"></section>
   <div class="toolbar-wrap">
     <div class="search-box">
       <span class="search-icon">🔍</span>
@@ -679,14 +677,15 @@ a:hover{color:var(--primary-600)}
     <select id="mlFilterRecv" onchange="mlGoPage(1)" aria-label="收件方式筛选"><option value="">全部方式</option><option value="收件">发给我的</option><option value="抄送">抄给我的</option><option value="其他">群组/其他</option></select>
     <select id="mlFilterCat" onchange="mlGoPage(1)" aria-label="分类筛选"><option value="">全部分类</option></select>
     <select id="mlFilterStatus" onchange="mlGoPage(1)" aria-label="状态筛选"><option value="">全部状态</option><option>待处理</option><option>处理中</option><option>已完结</option><option>已忽略</option></select>
-    <button class="btn btn-primary btn-sm" onclick="mlTriggerFetch()">🔄 收取邮件</button>
-    <button class="btn btn-secondary btn-sm" onclick="mlExportCSV()">📥 导出CSV</button>
-    <button class="btn btn-ghost btn-sm" onclick="mlToggleRules()">⚙ 分类规则</button>
+    <button class="btn btn-primary" onclick="mlTriggerFetch()">🔄 收取邮件</button>
+    <button class="btn btn-secondary" onclick="mlReload()">↻ 刷新列表</button>
+    <button class="btn btn-secondary" onclick="mlExportCSV()">📥 导出CSV</button>
+    <button class="btn btn-ghost" onclick="mlToggleRules()">⚙ 分类规则</button>
   </div>
-  <div class="section-card" style="overflow:auto">
+  <div class="section-card" style="overflow:hidden">
     <div class="ml-bar" id="mlBar" style="display:none"></div>
     <div class="table-wrapper" id="mlTableWrap"><div style="text-align:center;padding:40px;color:var(--neutral-400)">加载中...</div></div>
-    <div class="io-paginate" id="mlPaginate"></div>
+    <div class="pagination" id="mlPaginate"></div>
   </div>
 </div>
 
@@ -5319,7 +5318,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261224i';
+var APP_VERSION = 'v20261224j';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7902,7 +7901,7 @@ var MAILS_KEY = 'ledger_mails';
 var MAILS_SHA = null;
 var MAILS_DIRTY = false;
 var mails = [];
-var mlPage = 1, mlPageSize = 20, mlStatFilter = '', mlRulesOpen = false, mlEditingMid = null;
+var mlPage = 1, mlPageSize = 10, mlStatFilter = '', mlRulesOpen = false, mlEditingMid = null;
 var ML_CATS = ['设备报修','账号权限','软件故障','网络问题','通知审批','其他'];
 var ML_STATUS = ['待处理','处理中','已完结','已忽略'];
 // 与 fetch_mails.py 保持同一套关键词规则
@@ -8052,13 +8051,16 @@ function mlPushToGitHub(callback){
 function mlUpdateStats(){
   var row=document.getElementById('mlStatRow'); if(!row) return;
   var items=[
-    ['总邮件', mails.length, ''],
-    ['待处理', mails.filter(function(r){ return r.status==='待处理'; }).length, '待处理'],
-    ['处理中', mails.filter(function(r){ return r.status==='处理中'; }).length, '处理中'],
-    ['已完结', mails.filter(function(r){ return r.status==='已完结'; }).length, '已完结']
+    ['总邮件', mails.length, '', 'blue', '全部已收邮件'],
+    ['待处理', mails.filter(function(r){ return r.status==='待处理'; }).length, '待处理', 'amber', '等待标记与处理'],
+    ['处理中', mails.filter(function(r){ return r.status==='处理中'; }).length, '处理中', 'cyan', '正在跟进的邮件'],
+    ['已完结', mails.filter(function(r){ return r.status==='已完结'; }).length, '已完结', 'green', '已归档的邮件']
   ];
   row.innerHTML=items.map(function(it){
-    return '<div class="io-stat'+(mlStatFilter===it[2]?' active':'')+'" onclick="mlStatClick(\''+it[2]+'\')"><div class="n">'+it[1]+'</div><div class="l">'+it[0]+'</div></div>';
+    return '<div class="metric-card tp-stat-clickable'+(mlStatFilter===it[2]?' active':'')+'" title="点击筛选：'+it[0]+'" onclick="mlStatClick(\''+it[2]+'\')">'
+      + '<div class="metric-label"><span class="metric-dot '+it[3]+'"></span>'+it[0]+'</div>'
+      + '<div class="metric-value">'+it[1]+'<span class="metric-unit">封</span></div>'
+      + '<div class="metric-sub">'+it[4]+'</div></div>';
   }).join('');
 }
 function mlStatClick(f){ mlStatFilter = (mlStatFilter===f?'':f); mlPage=1; renderMails(); }
@@ -8096,24 +8098,25 @@ function renderMails(){
   var wrap=document.getElementById('mlTableWrap'); if(!wrap) return;
   var all=mlGetFiltered();
   var total=all.length;
-  var pages=Math.max(1, Math.ceil(total/mlPageSize));
+  var size = mlPageSize > 0 ? mlPageSize : Math.max(1, total);
+  var pages=Math.max(1, Math.ceil(total/size));
   if(mlPage>pages) mlPage=pages;
-  var page=all.slice((mlPage-1)*mlPageSize, mlPage*mlPageSize);
+  var page=all.slice((mlPage-1)*size, (mlPage-1)*size+size);
   var canEdit=hasPerm('mail_edit');
   if(!total){
     wrap.innerHTML='<div style="padding:36px;text-align:center;color:var(--neutral-400);line-height:1.8">'
       + (mails.length ? '没有符合筛选条件的邮件' : '正在加载邮件数据，请稍候…（若长时间无数据，点「🔄 刷新列表」重试）')
       + '</div>';
   } else {
-    var h='<table class="tp-table" style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left;width:34px"></th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left;color:var(--primary-600)">时间 ↓</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">收件方式</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">分类</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">状态</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">主题 / 摘要</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">发件人</th>'
-      + '<th style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-100);text-align:left">标记备注</th>'
+    var h='<table class="tp-table"><thead><tr>'
+      + '<th style="width:34px"></th>'
+      + '<th style="color:var(--primary-600)">时间 ↓</th>'
+      + '<th>收件方式</th>'
+      + '<th>分类</th>'
+      + '<th>状态</th>'
+      + '<th>主题 / 摘要</th>'
+      + '<th>发件人</th>'
+      + '<th style="max-width:180px">标记备注</th>'
       + '</tr></thead><tbody>';
     page.forEach(function(r){
       var catSel = canEdit
@@ -8127,14 +8130,14 @@ function renderMails(){
           + '</select>'
         : '<span class="'+mlStatusClass(r.status)+'">'+ioEsc(r.status)+'</span>';
       h+='<tr class="ml-row" onclick="openMlDetail(\''+ioEsc(r._mid)+'\')">'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><span class="ml-star'+(r.star?' on':'')+'" title="星标" onclick="event.stopPropagation();mlToggleStar(\''+ioEsc(r._mid)+'\')">'+(r.star?'★':'☆')+'</span></td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+ioEsc(r.date)+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap"><span class="ml-recv ml-recv-'+(mlRecvType(r)==='收件'?'to':(mlRecvType(r)==='抄送'?'cc':'other'))+'" title="收件人：'+ioEsc(r.to||'空')+'&#10;抄送人：'+ioEsc(r.cc||'空')+'">'+(mlRecvType(r)==='收件'?'发给我的':(mlRecvType(r)==='抄送'?'抄给我的':'群组/其他'))+'</span></td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+catSel+(r.category_manual?' <span title="人工标记" style="color:var(--primary-400)">✎</span>':'')+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);white-space:nowrap">'+stSel+'</td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><div class="ml-subject" title="'+ioEsc(r.subject)+'">'+ioEsc(r.subject)+'</div><div style="font-size:11px;color:var(--neutral-400);max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ioEsc(r.snippet)+'</div></td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50)"><div class="ml-from" title="'+ioEsc(r.from)+'">'+ioEsc(r.from)+'</div></td>'
-        + '<td style="padding:9px 10px;border-bottom:0.5px solid var(--neutral-50);max-width:180px">'
+        + '<td><span class="ml-star'+(r.star?' on':'')+'" title="星标" onclick="event.stopPropagation();mlToggleStar(\''+ioEsc(r._mid)+'\')">'+(r.star?'★':'☆')+'</span></td>'
+        + '<td>'+ioEsc(r.date)+'</td>'
+        + '<td><span class="ml-recv ml-recv-'+(mlRecvType(r)==='收件'?'to':(mlRecvType(r)==='抄送'?'cc':'other'))+'" title="收件人：'+ioEsc(r.to||'空')+'&#10;抄送人：'+ioEsc(r.cc||'空')+'">'+(mlRecvType(r)==='收件'?'发给我的':(mlRecvType(r)==='抄送'?'抄给我的':'群组/其他'))+'</span></td>'
+        + '<td>'+catSel+(r.category_manual?' <span title="人工标记" style="color:var(--primary-400)">✎</span>':'')+'</td>'
+        + '<td>'+stSel+'</td>'
+        + '<td style="white-space:normal"><div class="ml-subject" title="'+ioEsc(r.subject)+'">'+ioEsc(r.subject)+'</div><div style="font-size:11px;color:var(--neutral-400);max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+ioEsc(r.snippet)+'</div></td>'
+        + '<td><div class="ml-from" title="'+ioEsc(r.from)+'">'+ioEsc(r.from)+'</div></td>'
+        + '<td style="max-width:180px">'
           + (r.tag?'<span class="ml-cat ml-cat-c4">'+ioEsc(r.tag)+'</span>':'')
           + (r.note?'<div style="font-size:11px;color:var(--neutral-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+ioEsc(r.note)+'">'+ioEsc(r.note)+'</div>':'')
         + '</td></tr>';
@@ -8143,20 +8146,28 @@ function renderMails(){
     wrap.innerHTML=h;
   }
   var pag=document.getElementById('mlPaginate');
-  var s=Math.max(1,mlPage-3), e=Math.min(pages,s+6);
-  if(e-s<5) s=Math.max(1,e-5);
-  var ph='<button '+(mlPage===1?'disabled':'')+' onclick="mlGoPage('+(mlPage-1)+')">◀</button>';
+  var ph=''; var maxB=7;
+  var s=Math.max(1,mlPage-3), e=Math.min(pages,s+maxB-1);
+  if(e-s<maxB-1) s=Math.max(1,e-maxB+1);
+  ph+='<button '+(mlPage===1?'disabled':'')+' onclick="mlGoPage('+(mlPage-1)+')" aria-label="上一页">◀</button>';
   for(var i=s;i<=e;i++) ph+='<button class="'+(i===mlPage?'active':'')+'" onclick="mlGoPage('+i+')">'+i+'</button>';
-  ph+='<button '+(mlPage===pages?'disabled':'')+' onclick="mlGoPage('+(mlPage+1)+')">▶</button>';
-  pag.innerHTML='<span>共 <strong>'+total+'</strong> 封，第 '+mlPage+'/'+pages+' 页　每页 <select class="io-in" style="padding:3px 6px" onchange="mlChangeSize(this.value)">'
+  ph+='<button '+(mlPage===pages?'disabled':'')+' onclick="mlGoPage('+(mlPage+1)+')" aria-label="下一页">▶</button>';
+  var syncHint = MAILS_DIRTY ? '　<span style="color:var(--warning-600)">⚠ 标记待同步</span>' : '';
+  var pageInfo = (mlPageSize>0)
+    ? ('共 <strong>'+total+'</strong> 封邮件，第 '+mlPage+'/'+pages+' 页'+syncHint)
+    : ('共 <strong>'+total+'</strong> 封邮件，全部显示'+syncHint);
+  pag.innerHTML='<div class="pagination-info">'+pageInfo+' &nbsp; 每页 <select onchange="mlChangeSize(this.value)">'
     + '<option value="10"'+(mlPageSize===10?' selected':'')+'>10条</option>'
     + '<option value="20"'+(mlPageSize===20?' selected':'')+'>20条</option>'
     + '<option value="50"'+(mlPageSize===50?' selected':'')+'>50条</option>'
-    + '</select>　<span id="mlSyncHint" style="color:var(--neutral-400)">'+(MAILS_DIRTY?'⚠ 标记待同步':'')+'</span></span>'
-    + '<div class="io-pages"><button onclick="mlReload()">刷新列表</button>'+ph+'</div>';
+    + '<option value="100"'+(mlPageSize===100?' selected':'')+'>100条</option>'
+    + '<option value="200"'+(mlPageSize===200?' selected':'')+'>200条</option>'
+    + '<option value="500"'+(mlPageSize===500?' selected':'')+'>500条</option>'
+    + '<option value="-1"'+(mlPageSize<0?' selected':'')+'>全部</option>'
+    + '</select></div>' + (mlPageSize>0 ? '<div class="pagination-btns">'+ph+'</div>' : '');
 }
 function mlGoPage(p){ mlPage=p; renderMails(); }
-function mlChangeSize(v){ mlPageSize=parseInt(v)||20; mlPage=1; renderMails(); }
+function mlChangeSize(v){ mlPageSize=parseInt(v); if(!mlPageSize||mlPageSize<0) mlPageSize=-1; mlPage=1; renderMails(); }
 function mlDebounceSearch(){ clearTimeout(mlSearchTimer); mlSearchTimer=setTimeout(function(){ mlPage=1; renderMails(); },250); }
 var mlSearchTimer=null;
 function mlMark(mid, patch){
@@ -8245,7 +8256,7 @@ function mlToggleRules(){
   mlRulesOpen=!mlRulesOpen;
   var bar=document.getElementById('mlBar');
   if(!bar) return;
-  bar.style.display=mlRulesOpen?'block':'none';
+  bar.style.display=mlRulesOpen?'flex':'none';
   if(mlRulesOpen){
     bar.innerHTML='<div class="ml-rules"><b>自动分类规则</b>（按优先级匹配邮件主题，未命中归「其他」；人工修改后不再被自动覆盖）：<br>'
       + ML_RULES.map(function(x){ return '<b>'+ioEsc(x[0])+'</b>：'+x[1].slice(0,10).map(ioEsc).join('、'); }).join('<br>')
