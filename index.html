@@ -415,7 +415,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span style="font-size:10px;opacity:0.6">v20260926f</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261224a</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -438,7 +438,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot">v20260926f</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261224a</div>
 </aside>
 
 <div class="main-col">
@@ -5315,6 +5315,13 @@ var AC_PERM_GROUPS = [
 var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.items.forEach(function(it){ a.push(it[0]); }); }); return a; })();
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
+// 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
+var APP_VERSION = 'v20261224a';
+(function(){
+  var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
+  if(hv) hv.textContent=APP_VERSION;
+  if(sv) sv.textContent=APP_VERSION;
+})();
 var OP_LOGS_SHA = null;
 var DATA = [];
 var DATA_SHA = null;
