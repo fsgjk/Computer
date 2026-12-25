@@ -48,7 +48,7 @@ CATEGORY_RULES = [
 CATEGORY_DEFAULT = '其他'
 
 # 发件人过滤规则（按邮箱地址精确匹配，不区分大小写）
-EXCLUDED_SENDERS = {'cathay-noreply@e.cathaypacific.com'}  # 直接过滤，不入库
+EXCLUDED_SENDERS = {'cathay-noreply@e.cathaypacific.com', 'news@e.cathaypacific.com'}  # 直接过滤，不入库
 IGNORED_SENDERS = {'health@fsg.com.cn', 'info@fsg.com.cn'}  # 入库但默认状态为「已忽略」
 
 
