@@ -403,7 +403,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228b</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228c</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -426,7 +426,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261228b</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261228c</div>
 </aside>
 
 <div class="main-col">
@@ -5308,7 +5308,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261228b';
+var APP_VERSION = 'v20261228c';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -8005,6 +8005,8 @@ function mlCollapseDup(list){
         String(x.note||'').split('\n').forEach(function(n){ if(n && notes.indexOf(n)<0) notes.push(n); });
       });
       if(notes.length) head.note=notes.join('\n');
+      // 抄送组统一按「已忽略」处理（人工改过的保留）
+      if(mlRecvType(head)==='抄送' && !arr.some(function(x){ return x._marked && x.status!=='已忽略'; })) head.status='已忽略';
     }
     if(!isMerged){
       var total=0, dates=[];
