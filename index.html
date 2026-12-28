@@ -307,7 +307,8 @@ a:hover{color:var(--primary-600)}
 .ml-cat{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap}
 .ml-cat-c0{background:#fee2e2;color:#b91c1c}.ml-cat-c1{background:#dbeafe;color:#1d4ed8}
 .ml-cat-c2{background:#fef3c7;color:#92400e}.ml-cat-c3{background:#e0e7ff;color:#4338ca}
-.ml-cat-c4{background:#dcfce7;color:#15803d}.ml-cat-c5{background:#f1f5f9;color:#475569}
+.ml-cat-c4{background:#dcfce7;color:#15803d}.ml-cat-c5{background:#f5d0fe;color:#86198f}
+.ml-cat-c6{background:#f1f5f9;color:#475569}
 .ml-status{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap}
 .ml-status-s0{background:#fef3c7;color:#92400e}.ml-status-s1{background:#dbeafe;color:#1d4ed8}
 .ml-status-s2{background:#dcfce7;color:#15803d}.ml-status-s3{background:#f1f5f9;color:#64748b}
@@ -409,7 +410,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228h</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228i</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -432,7 +433,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261228h</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261228i</div>
 </aside>
 
 <div class="main-col">
@@ -5315,7 +5316,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261228h';
+var APP_VERSION = 'v20261228i';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7948,10 +7949,11 @@ var MAILS_DIRTY = false;
 var mails = [];
 var mlPage = 1, mlPageSize = 10, mlStatFilter = '', mlRulesOpen = false, mlEditingMid = null;
 var mlSel = {};  // 批量标记：已勾选的邮件 _mid 集合
-var ML_CATS = ['设备报修','账号权限','软件故障','网络问题','通知审批','其他'];
+var ML_CATS = ['设备报修','账号权限','软件故障','网络问题','通知审批','项目汇报','其他'];
 var ML_STATUS = ['待处理','处理中','已完结','已忽略'];
 // 与 fetch_mails.py 保持同一套关键词规则
 var ML_RULES = [
+  ['项目汇报', ['周报','月报','年报','季报','日报','周汇报','月汇报','实施进展汇报','进展汇报','述职']],
   ['设备报修', ['电脑','打印机','显示器','键盘','鼠标','开机','蓝屏','死机','硬件','维修','换机','笔记本','主机','报修','投影','复印机','扫描仪','UPS']],
   ['账号权限', ['账号','帐号','密码','权限','登录','登陆','开通','停用','解锁','重置','单点登录','域账号','AD账号','邮箱容量','共享邮箱']],
   ['软件故障', ['无法显示','打不开','无法访问','报错','崩溃','故障','异常','软件','安装','卸载','升级','Office','VPN','杀毒','浏览器','钉钉','企业微信','Excel','Word','系统更新','许可证','工单号']],
@@ -8279,7 +8281,7 @@ function mlGetFiltered(){
     return true;
   }).sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); });
 }
-function mlCatClass(c){ var i=ML_CATS.indexOf(c); return 'ml-cat ml-cat-c'+(i<0?5:i); }
+function mlCatClass(c){ var i=ML_CATS.indexOf(c); return 'ml-cat ml-cat-c'+(i<0?6:i); }
 function mlStatusClass(s){ var i=ML_STATUS.indexOf(s); return 'ml-status ml-status-s'+(i<0?3:i); }
 function renderMails(){
   mlUpdateStats();
