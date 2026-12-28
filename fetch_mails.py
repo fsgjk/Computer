@@ -253,11 +253,12 @@ def merge_records(fetched, existing):
         if rec.get('recv_type') == '抄送' and not manual:
             rec['status'] = '已忽略'
         merged.append(rec)
-    # 保留完全由人工录入、云端邮箱里不存在的邮件
+    # 保留本次未拉取到的历史邮件（搜索窗口外的旧邮件、人工录入、已合并行），
+    # 否则一次只拉最近 7 天就会把更早的历史全部丢掉
     fetched_ids = {r['_mid'] for r in merged}
     for r in existing:
         if isinstance(r, dict) and r.get('_mid') and r['_mid'] not in fetched_ids:
-            if r.get('_manual_entry') and sender_addr(r.get('from', '')) not in EXCLUDED_SENDERS:
+            if sender_addr(r.get('from', '')) not in EXCLUDED_SENDERS:
                 merged.append(r)
     merged.sort(key=lambda r: str(r.get('date') or ''), reverse=True)
     return merged
@@ -317,9 +318,23 @@ def group_duplicate_mails(records):
             head['star'] = True
         if any(x.get('read') for x in arr):
             head['read'] = True
-        # 收件方式取代表行（最新一封）的
-        head['_dup_count'] = len(arr)
-        head['_dup_dates'] = dup_dates
+        # 抄送组统一按「已忽略」处理（人工改过状态的保留）
+        if head.get('recv_type') == '抄送':
+            manual_non_ignored = any(x.get('_marked') and x.get('status') != '已忽略' for x in arr)
+            if not manual_non_ignored:
+                head['status'] = '已忽略'
+        # 累加各组原有的合并计数与历史时间，避免多次合并后计数被低估
+        total_cnt = 0
+        all_dates = []
+        for x in arr:
+            total_cnt += int(x.get('_dup_count') or 1)
+            ds = x.get('_dup_dates') or ([x.get('date')] if x.get('date') else [])
+            for d in ds:
+                if d and d not in all_dates:
+                    all_dates.append(d)
+        all_dates.sort(key=lambda d: str(d), reverse=True)
+        head['_dup_count'] = max(total_cnt, len(arr))
+        head['_dup_dates'] = all_dates or dup_dates
         out.append(head)
     out.sort(key=lambda x: str(x.get('date') or ''), reverse=True)
     return out
