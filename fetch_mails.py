@@ -246,6 +246,8 @@ def merge_records(fetched, existing):
             rec['_imported'] = datetime.now(CST).strftime('%Y/%m/%d %H:%M')
         if sender_addr(rec.get('from', '')) in IGNORED_SENDERS and not manual:
             rec['status'] = '已忽略'
+        if rec.get('recv_type') == '抄送' and not manual:
+            rec['status'] = '已忽略'
         merged.append(rec)
     # 保留完全由人工录入、云端邮箱里不存在的邮件
     fetched_ids = {r['_mid'] for r in merged}
