@@ -238,6 +238,8 @@ def merge_records(fetched, existing):
                 rec['_imported'] = prev['_imported']
             if '_marked' in prev:
                 rec['_marked'] = prev['_marked']
+            if '_edited' in prev:
+                rec['_edited'] = prev['_edited']
         else:
             rec['category'] = auto_category(rec['subject'], rec['body'])
             rec['category_manual'] = False
@@ -292,8 +294,9 @@ def group_duplicate_mails(records):
         arr.sort(key=lambda x: str(x.get('date') or ''), reverse=True)  # 最新在前
         head = dict(arr[0])
         dup_dates = [str(x.get('date') or '') for x in arr if str(x.get('date') or '')]
-        # 若组内已有「人工改过状态」的记录（_marked 且非默认待处理），以人工状态为准，不被优先级规则覆盖
-        manual_status = next((x for x in arr if x.get('_marked') and x.get('status') and x.get('status') != '待处理'), None)
+        # 若组内已有「人工改过状态」的记录（非默认待处理，或显式标记为人工改过），以人工状态为准
+        manual_status = next((x for x in arr if x.get('_edited') is True and x.get('status')), None) \
+            or next((x for x in arr if x.get('_marked') and x.get('status') and x.get('status') != '待处理'), None)
         if manual_status:
             head['status'] = manual_status['status']
         else:
@@ -303,6 +306,8 @@ def group_duplicate_mails(records):
                 head['status'] = best.get('status')
         if any(x.get('_marked') for x in arr):
             head['_marked'] = True
+        if any(x.get('_edited') for x in arr):
+            head['_edited'] = True
         # 合并标签/备注/分类人工标记
         tags = [x.get('tag') for x in arr if x.get('tag')]
         if tags:
