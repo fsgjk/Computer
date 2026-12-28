@@ -403,7 +403,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228d</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228e</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -426,7 +426,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261228d</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261228e</div>
 </aside>
 
 <div class="main-col">
@@ -5308,7 +5308,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261228d';
+var APP_VERSION = 'v20261228e';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -5693,14 +5693,35 @@ function syncFromCloud(callback) {
 
 // 定时从GitHub拉取最新数据（多用户自动同步）
 var autoSyncTimer = null;
+var mlCheckTimer = null;
 function startAutoSync() {
   if(!GH_TOKEN) return;
   if(autoSyncTimer) clearInterval(autoSyncTimer);
+  if(mlCheckTimer) clearInterval(mlCheckTimer);
   // 延迟5秒后开始第一次同步，确保页面已完全渲染
   setTimeout(function() {
     doAutoSync();
     autoSyncTimer = setInterval(doAutoSync, 30000);
+    mlCheckCloudUpdate();
+    mlCheckTimer = setInterval(mlCheckCloudUpdate, 180000);
   }, 5000);
+}
+// 邮件：定时检查云端 mails.json 是否有更新（sha 变化则静默重载列表），避免页面开着不动看不到新邮件
+function mlCheckCloudUpdate(){
+  if(!GH_TOKEN) return;
+  if(typeof GH_REPO==='undefined' || !GH_REPO) return;
+  var view=document.getElementById('view-mails');
+  if(view && view.style.display==='none') return;         // 不在邮件模块时不打扰
+  var modal=document.getElementById('mlDetailModal');
+  if(modal && modal.classList.contains('active')) return;  // 正在看详情时不打断
+  fetch('https://api.github.com/repos/'+GH_REPO+'/contents/mails.json?ref=main&t='+Date.now(),{
+    headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}
+  }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(info){
+      if(!info || !info.sha) return;
+      if(!MAILS_SHA){ MAILS_SHA=info.sha; return; }
+      if(info.sha!==MAILS_SHA && !MAILS_DIRTY){ MAILS_SHA=info.sha; mlLoadFromOrigin(); }
+    }).catch(function(){});
 }
 function doAutoSync() {
   if(!GH_TOKEN) return;
@@ -6590,7 +6611,7 @@ function switchView(view) {
   if(view === 'thirdparty') renderTpAccounts();
   else if(view === 'itops') renderITOps();
   else if(view === 'access') acRenderAll();
-  else if(view === 'mails') renderMails();
+  else if(view === 'mails'){ renderMails(); if(typeof mlCheckCloudUpdate==='function') mlCheckCloudUpdate(); }
   else render();
 }
 
