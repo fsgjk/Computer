@@ -292,11 +292,15 @@ def group_duplicate_mails(records):
         arr.sort(key=lambda x: str(x.get('date') or ''), reverse=True)  # 最新在前
         head = dict(arr[0])
         dup_dates = [str(x.get('date') or '') for x in arr if str(x.get('date') or '')]
-        # 状态取优先级最高
-        pri = {'待处理': 0, '处理中': 1, '已完结': 2, '已忽略': 3}
-        best = min(arr, key=lambda x: pri.get(x.get('status'), 9))
-        if best.get('status'):
-            head['status'] = best.get('status')
+        # 若组内已有「人工改过状态」的记录（_marked 且非默认待处理），以人工状态为准，不被优先级规则覆盖
+        manual_status = next((x for x in arr if x.get('_marked') and x.get('status') and x.get('status') != '待处理'), None)
+        if manual_status:
+            head['status'] = manual_status['status']
+        else:
+            pri = {'待处理': 0, '处理中': 1, '已完结': 2, '已忽略': 3}
+            best = min(arr, key=lambda x: pri.get(x.get('status'), 9))
+            if best.get('status'):
+                head['status'] = best.get('status')
         if any(x.get('_marked') for x in arr):
             head['_marked'] = True
         # 合并标签/备注/分类人工标记
@@ -318,11 +322,9 @@ def group_duplicate_mails(records):
             head['star'] = True
         if any(x.get('read') for x in arr):
             head['read'] = True
-        # 抄送组统一按「已忽略」处理（人工改过状态的保留）
-        if head.get('recv_type') == '抄送':
-            manual_non_ignored = any(x.get('_marked') and x.get('status') != '已忽略' for x in arr)
-            if not manual_non_ignored:
-                head['status'] = '已忽略'
+        # 抄送组统一按「已忽略」处理；若已有明确的人工状态（_marked 且非默认待处理），保留人工值
+        if head.get('recv_type') == '抄送' and not manual_status:
+            head['status'] = '已忽略'
         # 累加各组原有的合并计数与历史时间，避免多次合并后计数被低估
         total_cnt = 0
         all_dates = []
