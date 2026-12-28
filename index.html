@@ -409,7 +409,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228f</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228g</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -432,7 +432,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261228f</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261228g</div>
 </aside>
 
 <div class="main-col">
@@ -5315,7 +5315,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261228f';
+var APP_VERSION = 'v20261228g';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7989,6 +7989,7 @@ function mlNormalize(r){
   if(ML_STATUS.indexOf(r.status)<0) r.status = '待处理';
   r.category_manual = !!r.category_manual;
   r._marked = !!r._marked || r.category_manual || r.status!=='待处理' || !!r.tag || !!r.note || !!r.star || r.read===true;
+  r._edited = r._edited===true;   // 仅在明确人工改过状态时（mlMark/mlBatchApply）置为 true，不根据状态反推
   if(ML_IGNORED_SENDERS.indexOf(mlSenderAddr(r.from))>=0 && !r._marked) r.status = '已忽略';
   r.star = !!r.star;
   r.tag = String(r.tag||'');
@@ -8021,8 +8022,9 @@ function mlCollapseDup(list){
     var head=arr[0];
     var isMerged = arr.length===1 && (head._dup_count||1)>1; // 已是云端合并结果
     if(arr.length>1){
-      // 若组内已有「已人工改过状态」的记录（_marked 且状态不是默认待处理），以人工状态为准，不被优先级规则覆盖
-      var manualStatus = arr.filter(function(x){ return x._marked && x.status && x.status!=='待处理'; })[0];
+      // 若组内已有「人工改过状态」的记录，以人工状态为准，不被优先级规则覆盖
+      var manualStatus = arr.filter(function(x){ return x._edited===true && x.status; })[0]
+                      || arr.filter(function(x){ return x._marked && x.status && x.status!=='待处理'; })[0];
       if(manualStatus && manualStatus.status){
         head.status = manualStatus.status;
       } else {
@@ -8030,6 +8032,7 @@ function mlCollapseDup(list){
         if(best && best.status) head.status=best.status;
       }
       if(arr.some(function(x){ return x._marked; })) head._marked=true;
+      if(arr.some(function(x){ return x._edited; })) head._edited=true;
       if(arr.some(function(x){ return x.star; })) head.star=true;
       if(arr.some(function(x){ return x.read; })) head.read=true;
       var man=arr.filter(function(x){ return x.category_manual; })[0];
@@ -8224,6 +8227,7 @@ function mlBatchApply(patch){
     if(mlSel[r._mid]){
       Object.keys(patch).forEach(function(k){ r[k]=patch[k]; });
       r._marked=true;
+      if(patch.status!==undefined) r._edited=true;
       n++;
     }
   });
@@ -8364,6 +8368,7 @@ function mlMark(mid, patch){
   if(!r) return false;
   Object.keys(patch).forEach(function(k){ r[k]=patch[k]; });
   r._marked=true;
+  if(patch.status!==undefined) r._edited=true;   // 明确记录「这条状态是人工改过的」，避免被合并规则当成默认待处理
   mlSave();
   return true;
 }
