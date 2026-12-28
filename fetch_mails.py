@@ -221,6 +221,10 @@ def merge_records(fetched, existing):
     merged = []
     for rec in fetched:
         prev = old.get(rec['_mid'])
+        # 已合并的重复组：保留合并信息，避免再次拉取时丢失
+        if prev and (prev.get('_dup_count') or prev.get('_dup_dates')):
+            rec['_dup_count'] = prev.get('_dup_count') or rec.get('_dup_count') or 1
+            rec['_dup_dates'] = prev.get('_dup_dates') or rec.get('_dup_dates') or []
         manual = bool(prev and prev.get('_marked'))
         if prev:
             for k in ('category_manual', 'status', 'tag', 'note', 'star', 'read'):
@@ -257,6 +261,68 @@ def merge_records(fetched, existing):
                 merged.append(r)
     merged.sort(key=lambda r: str(r.get('date') or ''), reverse=True)
     return merged
+
+
+def mail_group_key(r):
+    """同一封邮件内容的分组键：主题 + 发件人（忽略大小写与多余空白）"""
+    return (re.sub(r'\s+', ' ', str(r.get('subject') or '')).strip().lower(),
+            re.sub(r'\s+', '', str(r.get('from') or '')).lower())
+
+
+def group_duplicate_mails(records):
+    """按「主题+发件人」合并重复邮件：
+    - 保留最新一封（日期最大）作为代表行
+    - 记录重复次数 _dup_count 与全部时间 _dup_dates（最新的在前）
+    - 代表性字段取最新一封，状态取组内最优（待处理>处理中>已完结>已忽略），人工标记/备注合并保留
+    """
+    groups = {}
+    order = []
+    for r in records:
+        if not isinstance(r, dict):
+            continue
+        k = mail_group_key(r)
+        if k not in groups:
+            groups[k] = []
+            order.append(k)
+        groups[k].append(r)
+    out = []
+    for k in order:
+        arr = groups[k]
+        arr.sort(key=lambda x: str(x.get('date') or ''), reverse=True)  # 最新在前
+        head = dict(arr[0])
+        dup_dates = [str(x.get('date') or '') for x in arr if str(x.get('date') or '')]
+        # 状态取优先级最高
+        pri = {'待处理': 0, '处理中': 1, '已完结': 2, '已忽略': 3}
+        best = min(arr, key=lambda x: pri.get(x.get('status'), 9))
+        if best.get('status'):
+            head['status'] = best.get('status')
+        if any(x.get('_marked') for x in arr):
+            head['_marked'] = True
+        # 合并标签/备注/分类人工标记
+        tags = [x.get('tag') for x in arr if x.get('tag')]
+        if tags:
+            head['tag'] = tags[0]
+        notes = []
+        for x in arr:
+            n = x.get('note')
+            if n and n not in notes:
+                notes.append(n)
+        if notes:
+            head['note'] = '\n'.join(notes)
+        manual_cat = next((x.get('category') for x in arr if x.get('category_manual')), None)
+        if manual_cat:
+            head['category'] = manual_cat
+            head['category_manual'] = True
+        if any(x.get('star') for x in arr):
+            head['star'] = True
+        if any(x.get('read') for x in arr):
+            head['read'] = True
+        # 收件方式取代表行（最新一封）的
+        head['_dup_count'] = len(arr)
+        head['_dup_dates'] = dup_dates
+        out.append(head)
+    out.sort(key=lambda x: str(x.get('date') or ''), reverse=True)
+    return out
 
 
 def connect_imap():
@@ -339,6 +405,7 @@ def main():
     fetched = fetch_mails()
     existing = load_existing()
     merged = merge_records(fetched, existing)
+    merged = group_duplicate_mails(merged)
     with open(OUT_PATH, 'w', encoding='utf-8') as f:
         json.dump(merged, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
