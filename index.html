@@ -352,6 +352,29 @@ a:hover{color:var(--primary-600)}
 .ml-card-note .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ml-card-note.dim{color:var(--neutral-400);font-size:12px}
 
+/* ===== 同步状态中心 ===== */
+.sc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:0.5px solid var(--neutral-100);font-size:13px;font-weight:600;color:var(--primary-600);background:#fafbfc}
+.sc-head-sub{font-size:11px;font-weight:400;color:var(--neutral-400)}
+.sc-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;white-space:nowrap;font-weight:500}
+.sc-ok{background:#dcfce7;color:#15803d}.sc-warn{background:#fef3c7;color:#92400e}
+.sc-err{background:#fee2e2;color:#b91c1c}.sc-info{background:#dbeafe;color:#1d4ed8}
+.sc-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:0.5px solid var(--neutral-100)}
+.sc-row:last-child{border-bottom:0}
+.sc-row-main{flex:1;min-width:220px}
+.sc-row-title{font-size:13px;font-weight:600;color:var(--neutral-800)}
+.sc-row-meta{font-size:11px;color:var(--neutral-400);margin-top:4px;line-height:1.6}
+.sc-mail-panel{padding:14px 16px;font-size:12px;color:var(--neutral-700);line-height:1.7}
+.sc-mail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.sc-mail-item{background:#f8fafc;border:0.5px solid var(--neutral-100);border-radius:var(--radius-sm);padding:10px 12px}
+.sc-mail-item b{display:block;font-size:11px;color:var(--neutral-400);margin-bottom:4px;font-weight:500}
+.sc-mail-item span{font-size:13px;color:var(--neutral-800);font-weight:600}
+.sc-mail-tip{margin-top:10px;padding:9px 12px;border-radius:var(--radius-sm);font-size:12px;line-height:1.6}
+.sc-mail-tip.warn{background:#fffbeb;border:0.5px solid #fde68a;color:#92400e}
+.sc-mail-tip.ok{background:#f0fdf4;border:0.5px solid #bbf7d0;color:#15803d}
+.sc-log-row{display:flex;gap:10px;align-items:flex-start;padding:8px 16px;border-bottom:0.5px solid var(--neutral-100);font-size:11px;color:var(--neutral-600)}
+.sc-log-row:last-child{border-bottom:0}
+.sc-btn{padding:4px 10px;font-size:11px;height:28px;border-radius:var(--radius-sm)}
+
 /* ===== IT运维清单 ===== */
 .io-quick{background:#fff;border:1px solid var(--neutral-100);border-radius:var(--radius-lg);padding:0;margin-bottom:14px;overflow:hidden}
 .io-quick-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none}
@@ -429,7 +452,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229d</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229e</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -450,9 +473,10 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="itops" onclick="switchView('itops')" title="IT运维清单"><span class="nav-ico">📋</span><span class="nav-txt">IT运维清单</span></a>
     <a class="nav-item" data-view="access" onclick="switchView('access')" title="角色与账号权限"><span class="nav-ico">🔐</span><span class="nav-txt">角色与账号权限</span></a>
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件监控"><span class="nav-ico">📧</span><span class="nav-txt">邮件监控</span></a>
+    <a class="nav-item" data-view="sync" onclick="switchView('sync')" title="同步状态中心"><span class="nav-ico">🔄</span><span class="nav-txt">同步状态中心</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261229d</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261229e</div>
 </aside>
 
 <div class="main-col">
@@ -704,6 +728,28 @@ a:hover{color:var(--primary-600)}
     <div class="ml-bulk" id="mlBulk" style="display:none"></div>
     <div class="table-wrapper" id="mlTableWrap"><div style="text-align:center;padding:40px;color:var(--neutral-400)">加载中...</div></div>
     <div class="pagination" id="mlPaginate"></div>
+  </div>
+</div>
+
+<!-- ===== 同步状态中心 ===== -->
+<div class="content-area" id="view-sync" style="display:none">
+  <section class="metrics-row" id="scStatRow" aria-label="同步概览"></section>
+  <div class="toolbar-wrap">
+    <button class="btn btn-primary" onclick="scCheckAll()">🔄 一键检查全部</button>
+    <button class="btn btn-secondary" onclick="scRenderAll()">↻ 刷新状态</button>
+    <span style="font-size:11px;color:var(--neutral-400)" id="scLastCheck"></span>
+  </div>
+  <div class="section-card" style="overflow:hidden;margin-bottom:14px">
+    <div class="sc-head">📧 邮件自动收取 · 定时任务自检 <span class="sc-head-sub">每天上午 8:30（北京时间）自动从企业邮箱收取</span></div>
+    <div id="scMailPanel" class="sc-mail-panel">检测中…</div>
+  </div>
+  <div class="section-card" style="overflow:hidden;margin-bottom:14px">
+    <div class="sc-head">数据源同步状态 <span class="sc-head-sub">以 GitHub / 同域文件为准，本地未同步改动会保留提示</span></div>
+    <div id="scSourceList"></div>
+  </div>
+  <div class="section-card" style="overflow:hidden">
+    <div class="sc-head">最近同步记录 <span class="sc-head-sub">记录在本机浏览器，保留最近 50 条</span></div>
+    <div id="scLogList"></div>
   </div>
 </div>
 
@@ -5325,7 +5371,7 @@ var ACCOUNTS = {version:1, roles:[], users:[]};
 var AC_EDIT_ROLE = null;
 var AC_EDIT_USER = null;
 var AC_PERM_GROUPS = [
-  {title:'菜单访问', items:[['view_ledger','设备台账'],['view_thirdparty','第三方系统账号管理'],['view_itops','IT运维清单'],['view_access','角色与账号权限'],['view_mails','邮件监控']]},
+  {title:'菜单访问', items:[['view_ledger','设备台账'],['view_thirdparty','第三方系统账号管理'],['view_itops','IT运维清单'],['view_access','角色与账号权限'],['view_mails','邮件监控'],['view_sync','同步状态中心']]},
   {title:'设备台账', items:[['ledger_add','新增/编辑设备、导入'],['ledger_del','删除设备'],['ledger_waste','报废确认/撤销/恢复'],['ledger_export','导出CSV']]},
   {title:'第三方系统账号管理', items:[['tp_edit','新增/编辑人员与账号'],['tp_status','账号启用/停用'],['tp_del','删除账号'],['tp_export','导出CSV']]},
   {title:'IT运维清单', items:[['io_add','新增/编辑问题'],['io_del','删除问题'],['io_export','导出CSV']]},
@@ -5336,7 +5382,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261229d';
+var APP_VERSION = 'v20261229e';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -5392,6 +5438,8 @@ var TP_SUBSYSTEMS = ['勤方分科','勤方分科-身高','勤方分科-视力',
 // 子系统 → 系统族（勤方/HIS/导检/PACS/检验/深睿）
 var TP_FAMILY = {'勤方分科':'勤方','勤方分科-身高':'勤方','勤方分科-视力':'勤方','勤方分科-血压':'勤方','勤方分科-肺功能':'勤方','勤方采血签到':'勤方','勤方登记':'勤方','勤方主检':'勤方','勤方总控':'勤方','勤方主检排班':'勤方','HIS门诊/体检':'HIS','HIS收费':'HIS','HIS物资':'HIS','导检叫号':'导检','导检总控台':'导检','PACS登记':'PACS','PACS报告':'PACS','PACS审核':'PACS','检验':'检验','深睿':'深睿'};
 function tpFamily(sub){ return TP_FAMILY[sub] || '其他'; }
+// 下一期「跨模块跟进看板」预留字段：负责人 / 跟进截止 / 待谁回复（当前保留数据、不上界面）
+var SC_FOLLOWUP_FIELDS = ['owner','due','awaiting'];
 
 
 // ===== 删除修复：可见数据（排除软删除墓碑） =====
@@ -5748,7 +5796,10 @@ function mlCheckCloudUpdate(){
     .then(function(info){
       if(!info || !info.sha) return;
       if(!MAILS_SHA){ MAILS_SHA=info.sha; return; }
-      if(info.sha!==MAILS_SHA && !MAILS_DIRTY){ MAILS_SHA=info.sha; mlLoadFromOrigin(); }
+      if(info.sha!==MAILS_SHA && !MAILS_DIRTY){
+        MAILS_SHA=info.sha; mlLoadFromOrigin();
+        if(typeof scLog==='function') scLog('mails','ok','检测到云端新邮件，已自动刷新列表');
+      }
     }).catch(function(){});
 }
 function doAutoSync() {
@@ -5769,7 +5820,10 @@ function doAutoSync() {
           DATA = mergeData(remoteData);
           DATA_SHA = info.sha;
           try { localStorage.setItem('ledger_data_backup', JSON.stringify(DATA)); } catch(e) {}
-          if(JSON.stringify(visibleData()) !== before) { updateStats(); updateFilters(); render(); }
+          if(JSON.stringify(visibleData()) !== before) {
+            updateStats(); updateFilters(); render();
+            if(typeof scLog==='function') scLog('ledger','ok','自动同步到云端最新（'+visibleData().length+' 条）');
+          }
           // 上次推送失败时自动补推一次，避免本地改动长期卡在本机（例如网络抖动那一次）
           if(DATA_DIRTY) saveDataToStorage();
         }
@@ -6638,15 +6692,18 @@ function switchView(view) {
   var io = document.getElementById('view-itops');
   var ac = document.getElementById('view-access');
   var ml = document.getElementById('view-mails');
+  var sc = document.getElementById('view-sync');
   if(ledger) ledger.style.display = (view==='ledger')?'block':'none';
   if(tp) tp.style.display = (view==='thirdparty')?'block':'none';
   if(io) io.style.display = (view==='itops')?'block':'none';
   if(ac) ac.style.display = (view==='access')?'block':'none';
   if(ml) ml.style.display = (view==='mails')?'block':'none';
+  if(sc) sc.style.display = (view==='sync')?'block':'none';
   if(view === 'thirdparty') renderTpAccounts();
   else if(view === 'itops') renderITOps();
   else if(view === 'access') acRenderAll();
   else if(view === 'mails'){ renderMails(); if(typeof mlCheckCloudUpdate==='function') mlCheckCloudUpdate(); }
+  else if(view === 'sync'){ scRenderAll(); scCheckMailSchedule(); }
   else render();
   window.scrollTo(0,0);
 }
@@ -7713,7 +7770,10 @@ function hasPerm(code){
   if(!LOGIN_USER) return false;
   if(LOGIN_USER.role==='admin') return true; // 内置管理员始终全权限，避免配置失误锁死系统
   var r=acGetRole(LOGIN_USER.role);
-  return !!(r && r.perms && r.perms[code]);
+  if(!r || !r.perms) return false;
+  // 新增的同步状态中心默认对既有角色开放，除非在权限矩阵中显式关闭
+  if(code==='view_sync' && r.perms['view_sync']===undefined) return true;
+  return !!r.perms[code];
 }
 function requirePerm(code, msg){
   if(!LOGIN_USER){ showToast('请先登录','error'); return false; }
@@ -7786,7 +7846,7 @@ function acApplyMenuPerms(){
     if(el) el.style.display = hasPerm(pair[1]) ? '' : 'none';
   });
   if(LOGIN_USER && currentView!=='ledger' && !hasPerm('view_'+currentView)){
-    var fallback=['ledger','thirdparty','itops','access','mails'].find(function(v){ return v==='ledger'||hasPerm('view_'+v); });
+    var fallback=['ledger','thirdparty','itops','access','mails','sync'].find(function(v){ return v==='ledger'||v==='sync'||hasPerm('view_'+v); });
     switchView(fallback||'ledger');
   }
 }
@@ -8083,6 +8143,7 @@ function mlNormalize(r){
   r._dup_dates = Array.isArray(r._dup_dates) ? r._dup_dates : [];
   r.snippet = String(r.snippet||'');
   r.body = String(r.body||'');
+  SC_FOLLOWUP_FIELDS.forEach(function(k){ if(r[k]!=null) r[k]=String(r[k]); });
   return r;
 }
 function mlGroupKey(r){
@@ -8577,10 +8638,16 @@ function mlTriggerFetch(){
     }).then(function(r){
       if(r.status===204||r.ok){
         showToast('已提交收取任务，正在等待同步结果（约 1~2 分钟）...','success');
+        if(typeof scLog==='function') scLog('mails','info','已提交收取任务，等待 Actions 执行');
         mlWaitCloudUpdate(readAt);
       }
+      else if(r.status===404){
+        showToast('收取失败：仓库缺少 .github/workflows/fetch_mails.yml，请到「同步状态中心」查看创建指引','error');
+        if(typeof scLog==='function') scLog('mails','fail','触发收取失败：定时任务工作流文件不存在');
+      }
       else {
-        showToast('收取触发失败（HTTP '+r.status+'），请检查 GitHub Actions / 工作流配置','error');
+        showToast('收取触发失败（HTTP '+r.status+'），请到「同步状态中心」检查定时任务','error');
+        if(typeof scLog==='function') scLog('mails','fail','触发收取失败（HTTP '+r.status+'）');
       }
     }).catch(function(){ showToast('无法连接 GitHub，请稍后重试或等待定时任务','error'); });
   });
@@ -8600,6 +8667,7 @@ function mlWaitCloudUpdate(sinceIso){
           MAILS_SHA=info.sha;
           mlLoadFromOrigin().then(function(){
             showToast('收取完成，邮件列表已刷新（'+mails.length+' 封）','success');
+            if(typeof scLog==='function') scLog('mails','ok','收取完成，邮件列表已刷新（'+mails.length+' 封）');
           });
           return;
         }
@@ -8636,6 +8704,249 @@ function mlExportCSV(){
   a.download='邮件监控_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
   showToast('导出 '+rows.length+' 封','success');
+}
+
+// ===== 同步状态中心：各数据源同步可见性 + 邮件定时任务自检 =====
+var SC_META_KEY = 'ledger_sync_center_meta';
+var SC_LOG_KEY = 'ledger_sync_center_logs';
+var scMeta = {}, scLogs = [], scLastCheck = '', scChecking = false;
+try{ scMeta = JSON.parse(localStorage.getItem(SC_META_KEY) || '{}') || {}; }catch(e){ scMeta = {}; }
+try{ scLogs = JSON.parse(localStorage.getItem(SC_LOG_KEY) || '[]') || []; }catch(e){ scLogs = []; }
+function scPad(n){ return String(n).padStart(2,'0'); }
+function scNow(){
+  var d=new Date();
+  return d.getFullYear()+'/'+scPad(d.getMonth()+1)+'/'+scPad(d.getDate())+' '+scPad(d.getHours())+':'+scPad(d.getMinutes())+':'+scPad(d.getSeconds());
+}
+function scShort(s){ return s ? String(s).slice(0,16) : ''; }
+function scSave(){
+  try{ localStorage.setItem(SC_META_KEY,JSON.stringify(scMeta)); localStorage.setItem(SC_LOG_KEY,JSON.stringify(scLogs.slice(0,50))); }catch(e){}
+}
+var SC_SOURCES = [
+  {key:'ledger', name:'设备台账', file:'data.json', desc:'GitHub 云端 · 每 30 秒自动检查',
+   count:function(){ return visibleData().length; }, dirty:function(){ return DATA_DIRTY; }, sha:function(){ return DATA_SHA; }},
+  {key:'thirdparty', name:'第三方系统账号', file:'thirdparty.json', desc:'GitHub 云端 / 同域静态文件',
+   count:function(){ return tpAccounts.length; }, dirty:function(){ return TP_DIRTY; }, sha:function(){ return TP_SHA; }},
+  {key:'itops', name:'IT运维清单', file:'itops.json', desc:'同域文件 / GitHub 云端 · 手动同步（未接飞书）',
+   count:function(){ return itops.filter(function(r){ return !r._deleted; }).length; }, dirty:function(){ return IO_DIRTY; }, sha:function(){ return IO_SHA; }},
+  {key:'accounts', name:'角色与账号权限', file:'accounts.json', desc:'同域静态文件 · 登录前预加载',
+   count:function(){ return (ACCOUNTS.users||[]).length; }, dirty:function(){ return ACCOUNTS_DIRTY; }, sha:function(){ return ACCOUNTS_SHA; }},
+  {key:'mails', name:'邮件监控', file:'mails.json', desc:'企业邮箱 IMAP → GitHub Actions · 每天 8:30',
+   count:function(){ return mails.length; }, dirty:function(){ return MAILS_DIRTY; }, sha:function(){ return MAILS_SHA; }}
+];
+function scLog(key, status, detail){
+  var m = scMeta[key] || {};
+  m.lastCheck = scNow();
+  if(status==='ok'){ m.lastOk = m.lastCheck; m.lastErr = ''; m.lastDetail = detail; }
+  else if(status==='fail'){ m.lastErr = detail; }
+  else { m.lastDetail = detail; }
+  scMeta[key] = m;
+  scLogs.unshift({time:scNow(), key:key, status:status, detail:detail, user:(LOGIN_USER&&LOGIN_USER.name)||'系统'});
+  if(scLogs.length>50) scLogs = scLogs.slice(0,50);
+  scSave();
+  var okN=0;
+  SC_SOURCES.forEach(function(d){ if(scMeta[d.key] && scMeta[d.key].lastOk && !scMeta[d.key].lastErr) okN++; });
+  setSyncStatus('✅ 数据源 '+okN+'/'+SC_SOURCES.length+' 正常 · '+scNow().slice(11,16));
+  if(currentView==='sync') scRenderAll();
+}
+// 常规检查优先读同域静态文件（与 GitHub Pages 部署内容一致，快且不受 API 限流影响）
+function scFetchOrigin(file){
+  return fetch('./'+encodeURIComponent(file)+'?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); });
+}
+function scApplyCloud(key, cloud, sha){
+  if(key==='ledger'){
+    if(!Array.isArray(cloud) || !cloud.length || !cloud[0]['资产编号']) throw new Error('云端数据格式无效');
+    DATA = mergeData(cloud); if(sha) DATA_SHA = sha;
+    try{ localStorage.setItem('ledger_data_backup',JSON.stringify(DATA)); }catch(e){}
+    updateStats(); updateFilters(); render();
+  } else if(key==='thirdparty'){
+    cloud = (cloud||[]).filter(function(x){ return x && x.subsystem; });
+    tpAccounts = mergeThirdParty(cloud); if(sha) TP_SHA = sha;
+    try{ localStorage.setItem('ledger_thirdparty',JSON.stringify(tpAccounts)); }catch(e){}
+    if(currentView==='thirdparty') renderTpAccounts();
+  } else if(key==='itops'){
+    if(!Array.isArray(cloud)) throw new Error('云端数据格式无效');
+    itops = ioMerge(cloud); if(sha) IO_SHA = sha;
+    try{ localStorage.setItem('ledger_itops',JSON.stringify(itops)); }catch(e){}
+    if(currentView==='itops') renderITOps();
+  } else if(key==='accounts'){
+    if(!cloud || !Array.isArray(cloud.roles) || !Array.isArray(cloud.users)) throw new Error('云端配置格式无效');
+    ACCOUNTS = cloud; if(sha) ACCOUNTS_SHA = sha;
+    acSyncUsers();
+    try{ localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS)); }catch(e){}
+    if(currentView==='access') acRenderAll();
+  } else if(key==='mails'){
+    if(!Array.isArray(cloud)) throw new Error('云端数据格式无效');
+    mails = mlNormalizeCloud(cloud); if(sha) MAILS_SHA = sha;
+    try{ localStorage.setItem(MAILS_KEY,JSON.stringify(mails)); }catch(e){}
+    renderMails();
+  }
+}
+function scReloadOrigin(key){
+  if(key==='ledger'){ syncFromCloud(); }
+  else if(key==='thirdparty'){ loadThirdPartyFromOrigin(); }
+  else if(key==='itops'){ loadITOps(); }
+  else if(key==='accounts'){ acEnsureLoaded(); }
+  else if(key==='mails'){ mlLoadFromOrigin(); }
+}
+function scCheckSource(key){
+  var def = null;
+  SC_SOURCES.forEach(function(d){ if(d.key===key) def=d; });
+  if(!def) return Promise.resolve('none');
+  if(def.dirty()){
+    scLog(key,'warn','本地有待同步改动，已保留本地版本');
+    return Promise.resolve('dirty');
+  }
+  return scFetchOrigin(def.file).then(function(cloud){
+    var before = def.count();
+    scApplyCloud(key, cloud, def.sha() || '');
+    var after = def.count();
+    scLog(key,'ok','已刷新同域最新数据（'+after+' 条'+(after!==before?'，原 '+before+' 条':'')+'）');
+    return after!==before ? 'updated' : 'same';
+  }).catch(function(e){
+    scLog(key,'fail','刷新失败：'+((e&&e.message)||'未知错误'));
+    return 'fail';
+  });
+}
+function scCheckAll(){
+  scLastCheck = scNow();
+  scChecking = true;
+  showToast('正在检查全部数据源…','info');
+  var done = 0;
+  var lc = document.getElementById('scLastCheck');
+  if(lc) lc.textContent = '正在检查…（0/'+SC_SOURCES.length+'）';
+  Promise.all(SC_SOURCES.map(function(d){
+    return scCheckSource(d.key).then(function(r){
+      done++;
+      if(lc) lc.textContent = '正在检查…（'+done+'/'+SC_SOURCES.length+'）';
+      return r;
+    });
+  })).then(function(res){
+    scChecking = false;
+    scRenderAll();
+    var ok=0, up=0, fail=0;
+    res.forEach(function(x){ if(x==='same'||x==='updated') ok++; if(x==='updated') up++; if(x==='fail') fail++; });
+    showToast('检查完成：'+ok+'/'+SC_SOURCES.length+' 正常（更新 '+up+' 项，失败 '+fail+' 项）', fail?'error':'success');
+    scCheckMailSchedule();
+  });
+}
+function scRenderAll(){
+  var row=document.getElementById('scStatRow'); if(!row) return;
+  var okN=0, dirtyN=0, errN=0;
+  SC_SOURCES.forEach(function(d){
+    var m=scMeta[d.key]||{};
+    if(m.lastOk && !m.lastErr) okN++;
+    if(d.dirty()) dirtyN++;
+    if(m.lastErr) errN++;
+  });
+  var items=[
+    ['数据源', SC_SOURCES.length, '', 'blue', '云端与同域文件'],
+    ['同步正常', okN, '', 'green', '已有成功同步记录'],
+    ['待同步', dirtyN, '', 'amber', '本地改动尚未推云端'],
+    ['同步异常', errN, '', 'red', '最近一次检查失败']
+  ];
+  row.innerHTML=items.map(function(it){
+    return '<div class="metric-card tp-stat-clickable" title="'+esc(it[0])+'">'
+      +'<div class="metric-label"><span class="metric-dot '+it[3]+'"></span>'+it[0]+'</div>'
+      +'<div class="metric-value">'+it[1]+'</div>'
+      +'<div class="metric-sub">'+it[4]+'</div></div>';
+  }).join('');
+  var list=document.getElementById('scSourceList');
+  if(list){
+    list.innerHTML=SC_SOURCES.map(function(d){
+      var m=scMeta[d.key]||{};
+      var st=d.dirty()?['warn','⚠ 待同步']:(m.lastErr?['err','✕ 异常']:(m.lastOk?['ok','✓ 正常']:['info','○ 未检查']));
+      var meta='记录 '+d.count()+' 条 · '+d.desc
+        +'<br>上次成功：'+(m.lastOk?scShort(m.lastOk):'尚未记录')
+        +(m.lastDetail?' · '+esc(m.lastDetail):'')
+        +(m.lastErr?'<br><span style="color:var(--danger-600)">错误：'+esc(m.lastErr)+'</span>':'')
+        +(d.sha()?' · SHA '+d.sha().slice(0,7):'');
+      return '<div class="sc-row"><div class="sc-row-main">'
+        +'<div class="sc-row-title">'+esc(d.name)+' <span class="sc-badge sc-'+st[0]+'">'+st[1]+'</span></div>'
+        +'<div class="sc-row-meta">'+meta+'</div></div>'
+        +'<button class="btn btn-secondary sc-btn" onclick="scCheckSource(\''+d.key+'\')">↻ 重新拉取</button></div>';
+    }).join('');
+  }
+  var lg=document.getElementById('scLogList');
+  if(lg){
+    lg.innerHTML=scLogs.length ? scLogs.slice(0,20).map(function(l){
+      var cls=l.status==='ok'?'sc-ok':(l.status==='fail'?'sc-err':'sc-warn');
+      var label=l.status==='ok'?'成功':(l.status==='fail'?'失败':'待同步');
+      var nm=''; SC_SOURCES.forEach(function(x){ if(x.key===l.key) nm=x.name; });
+      return '<div class="sc-log-row"><span style="color:var(--neutral-400);flex-shrink:0">'+esc(l.time)+'</span>'
+        +'<span class="sc-badge '+cls+'">'+label+'</span>'
+        +'<span style="font-weight:600;flex-shrink:0">'+esc(nm||l.key)+'</span>'
+        +'<span>'+esc(l.detail)+'</span>'
+        +'<span style="color:var(--neutral-400);margin-left:auto;flex-shrink:0">'+esc(l.user||'')+'</span></div>';
+    }).join('') : '<div style="padding:24px;text-align:center;color:var(--neutral-400);font-size:12px">暂无同步记录，点「🔄 一键检查全部」开始记录</div>';
+  }
+  var lc=document.getElementById('scLastCheck');
+  if(lc) lc.textContent = scChecking ? '正在检查…' : (scLastCheck ? ('最近检查：'+scLastCheck) : '');
+}
+function scFmtDate(d){
+  return d.getFullYear()+'/'+scPad(d.getMonth()+1)+'/'+scPad(d.getDate())+' '+scPad(d.getHours())+':'+scPad(d.getMinutes());
+}
+function scCheckMailSchedule(){
+  var panel=document.getElementById('scMailPanel'); if(!panel) return;
+  var now=new Date(), next=new Date(now);
+  next.setHours(8,30,0,0);
+  if(now>=next) next.setDate(next.getDate()+1);
+  var diff=Math.max(0,Math.round((next-now)/60000));
+  var countdown=Math.floor(diff/60)+' 小时 '+(diff%60)+' 分后（'+scFmtDate(next)+'）';
+  var imported=mails.map(function(r){ return r._imported||''; }).filter(Boolean).sort().pop();
+  var lastIn=imported || (scMeta.mails&&scMeta.mails.lastOk ? scShort(scMeta.mails.lastOk) : '尚未记录');
+  panel.innerHTML='<div class="sc-mail-grid">'
+    +'<div class="sc-mail-item"><b>最近一次邮件入库</b><span>'+esc(lastIn)+'</span></div>'
+    +'<div class="sc-mail-item"><b>下次定时收取</b><span>'+esc(countdown)+'</span></div>'
+    +'<div class="sc-mail-item"><b>当前邮件总数</b><span>'+mails.length+' 封</span></div>'
+    +'<div class="sc-mail-item"><b>定时任务状态</b><span id="scWfStatus">检测中…</span></div>'
+    +'</div><div id="scWfTip" class="sc-mail-tip">正在检测 GitHub Actions 工作流…</div>';
+  scCheckWorkflow();
+}
+function scCheckWorkflow(){
+  var st=document.getElementById('scWfStatus'), tip=document.getElementById('scWfTip');
+  if(!GH_TOKEN){ if(st) st.textContent='未配置凭据'; return; }
+  var wfCtrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var wfTimer=wfCtrl?setTimeout(function(){ wfCtrl.abort(); },12000):null;
+  fetch('https://api.github.com/repos/'+GH_REPO+'/contents/.github/workflows/fetch_mails.yml?t='+Date.now(),{
+    headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'},
+    signal:wfCtrl?wfCtrl.signal:undefined
+  }).then(function(r){
+    if(wfTimer) clearTimeout(wfTimer);
+    if(r.status===404) return 'missing';
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return 'ready';
+  }).then(function(state){
+    if(state==='missing'){
+      if(st) st.innerHTML='<span class="sc-badge sc-warn">未创建</span>';
+      if(tip){
+        tip.className='sc-mail-tip warn';
+        tip.innerHTML='<b>定时任务尚未就绪：</b>仓库缺少 <code>.github/workflows/fetch_mails.yml</code>，因此每天 8:30 不会自动取信，页面「🔄 收取邮件」按钮也无法生效。'
+          +'<br>请到 <a href="https://github.com/'+GH_REPO+'/actions/new" target="_blank" rel="noopener">GitHub Actions → New workflow</a> 创建该文件，粘贴已交付的 <code>fetch_mails.yml</code> 内容并提交即可生效（IMAP 密钥已配置）。';
+      }
+      return;
+    }
+    if(st) st.innerHTML='<span class="sc-badge sc-ok">已就绪</span>';
+    return fetch('https://api.github.com/repos/'+GH_REPO+'/actions/workflows/fetch_mails.yml/runs?per_page=1&t='+Date.now(),{
+      headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}
+    }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(j){
+        var run=(j.workflow_runs||[])[0];
+        if(tip){
+          tip.className='sc-mail-tip ok';
+          tip.innerHTML=run
+            ? '<b>定时任务已就绪。</b>最近一次运行：'+esc(scFmtDate(new Date(run.created_at)))+' · 结果：'+esc(run.conclusion||run.status)+(run.html_url?' <a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">查看运行详情</a>':'')
+            : '<b>定时任务已就绪。</b>尚无运行记录，下一个 8:30 将自动执行，也可在邮件监控页点「🔄 收取邮件」立即触发。';
+        }
+      });
+  }).catch(function(){
+    if(st) st.innerHTML='<span class="sc-badge sc-warn">暂不可测</span>';
+    if(tip){
+      tip.className='sc-mail-tip warn';
+      tip.innerHTML='暂时无法连接 GitHub 检测定时任务状态，请稍后重试；若长时间异常请检查网络或 GitHub 服务状态。'
+        +' <button class="btn btn-secondary sc-btn" onclick="scCheckWorkflow()">↻ 重试检测</button>';
+    }
+  });
 }
 
 </script>
