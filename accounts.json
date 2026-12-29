@@ -51,7 +51,7 @@
     },
     {
       "id": "viewer",
-      "name": "只读查看",
+      "name": "设备台账查看",
       "builtin": false,
       "perms": {
         "view_ledger": true,
