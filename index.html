@@ -452,7 +452,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229f</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261230a</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -476,7 +476,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="sync" onclick="switchView('sync')" title="同步状态中心"><span class="nav-ico">🔄</span><span class="nav-txt">同步状态中心</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261229f</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261230a</div>
 </aside>
 
 <div class="main-col">
@@ -5382,7 +5382,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261229f';
+var APP_VERSION = 'v20261230a';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -7796,17 +7796,26 @@ var ACCOUNTS_LOAD_PROMISE = null;
 function acAccountsDirty(){
   try{ return localStorage.getItem('ledger_accounts_dirty')==='1'; }catch(e){ return false; }
 }
-// 登录前/页面加载即预加载账号配置：同域 accounts.json 为权威来源，本地有未同步改动时保留本地
+// 登录前/页面加载即预加载账号配置：同域 accounts.json 为权威来源；
+// 本地有未同步改动时，仅补入云端尚不存在的账号/角色，云端已有账号的密码与状态始终以云端为准，避免旧缓存把管理员锁死
 function acEnsureLoaded(){
   if(ACCOUNTS_LOAD_PROMISE) return ACCOUNTS_LOAD_PROMISE;
   ACCOUNTS_LOAD_PROMISE = fetch('./accounts.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(cfg){
       if(cfg && Array.isArray(cfg.roles) && cfg.roles.length && Array.isArray(cfg.users)){
-        if(!acAccountsDirty()){
-          ACCOUNTS=cfg;
-          try{ localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS)); }catch(e){}
+        if(acAccountsDirty()){
+          try{
+            var loc=JSON.parse(localStorage.getItem(ACCOUNTS_KEY)||'{}');
+            var cu={}, cr={};
+            (cfg.users||[]).forEach(function(u){ cu[u.username]=true; });
+            (cfg.roles||[]).forEach(function(r){ cr[r.id]=true; });
+            (loc.users||[]).forEach(function(u){ if(!cu[u.username]) cfg.users.push(u); });
+            (loc.roles||[]).forEach(function(r){ if(!cr[r.id]) cfg.roles.push(r); });
+          }catch(e){}
         }
+        ACCOUNTS=cfg;
+        try{ localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS)); }catch(e){}
       }
       return ACCOUNTS;
     })
