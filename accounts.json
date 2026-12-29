@@ -56,7 +56,7 @@
       "perms": {
         "view_ledger": true,
         "view_thirdparty": false,
-        "view_itops": true,
+        "view_itops": false,
         "view_access": false,
         "ledger_add": false,
         "ledger_del": false,
