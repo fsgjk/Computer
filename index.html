@@ -303,7 +303,7 @@ a:hover{color:var(--primary-600)}
 .tp-bi-item i{display:inline-block;min-width:34px;font-style:normal;color:var(--neutral-400);margin-right:6px}
 .tp-bi-item b,.tp-basic-readonly b{color:var(--neutral-800);font-weight:600}
 
-/* ===== 邮件分类标记 ===== */
+/* ===== 邮件监控 ===== */
 .ml-cat{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap}
 .ml-cat-c0{background:#fee2e2;color:#b91c1c}.ml-cat-c1{background:#dbeafe;color:#1d4ed8}
 .ml-cat-c2{background:#fef3c7;color:#92400e}.ml-cat-c3{background:#e0e7ff;color:#4338ca}
@@ -410,7 +410,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261228i</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229a</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -430,10 +430,10 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="thirdparty" onclick="switchView('thirdparty')" title="第三方系统账号管理"><span class="nav-ico">🔗</span><span class="nav-txt">第三方系统账号管理</span></a>
     <a class="nav-item" data-view="itops" onclick="switchView('itops')" title="IT运维清单"><span class="nav-ico">📋</span><span class="nav-txt">IT运维清单</span></a>
     <a class="nav-item" data-view="access" onclick="switchView('access')" title="角色与账号权限"><span class="nav-ico">🔐</span><span class="nav-txt">角色与账号权限</span></a>
-    <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件分类标记"><span class="nav-ico">📧</span><span class="nav-txt">邮件分类标记</span></a>
+    <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件监控"><span class="nav-ico">📧</span><span class="nav-txt">邮件监控</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261228i</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261229a</div>
 </aside>
 
 <div class="main-col">
@@ -663,7 +663,7 @@ a:hover{color:var(--primary-600)}
   </div>
 </div>
 
-<!-- ===== 邮件分类标记 ===== -->
+<!-- ===== 邮件监控 ===== -->
 <div class="content-area" id="view-mails" style="display:none">
   <section class="metrics-row" id="mlStatRow" aria-label="邮件概览指标"></section>
   <div class="toolbar-wrap">
@@ -717,7 +717,7 @@ a:hover{color:var(--primary-600)}
 </div>
 </div>
 
-<!-- 邮件分类标记：详情弹窗 -->
+<!-- 邮件监控：详情弹窗 -->
 <div class="modal-overlay" id="mlDetailModal" role="dialog" aria-modal="true" aria-label="邮件详情">
 <div class="modal" style="max-width:720px">
 <div class="modal-header"><h3 id="mlDetailTitle">邮件详情</h3><button class="modal-close" onclick="closeMlDetail()" aria-label="关闭">✕</button></div>
@@ -5305,18 +5305,18 @@ var ACCOUNTS = {version:1, roles:[], users:[]};
 var AC_EDIT_ROLE = null;
 var AC_EDIT_USER = null;
 var AC_PERM_GROUPS = [
-  {title:'菜单访问', items:[['view_ledger','设备台账'],['view_thirdparty','第三方系统账号管理'],['view_itops','IT运维清单'],['view_access','角色与账号权限'],['view_mails','邮件分类标记']]},
+  {title:'菜单访问', items:[['view_ledger','设备台账'],['view_thirdparty','第三方系统账号管理'],['view_itops','IT运维清单'],['view_access','角色与账号权限'],['view_mails','邮件监控']]},
   {title:'设备台账', items:[['ledger_add','新增/编辑设备、导入'],['ledger_del','删除设备'],['ledger_waste','报废确认/撤销/恢复'],['ledger_export','导出CSV']]},
   {title:'第三方系统账号管理', items:[['tp_edit','新增/编辑人员与账号'],['tp_status','账号启用/停用'],['tp_del','删除账号'],['tp_export','导出CSV']]},
   {title:'IT运维清单', items:[['io_add','新增/编辑问题'],['io_del','删除问题'],['io_export','导出CSV']]},
-  {title:'邮件分类标记', items:[['mail_edit','标记分类/状态/备注'],['mail_fetch','手动收取邮件'],['mail_export','导出CSV']]},
+  {title:'邮件监控', items:[['mail_edit','标记分类/状态/备注'],['mail_fetch','手动收取邮件'],['mail_export','导出CSV']]},
   {title:'全局', items:[['view_logs','查看操作日志'],['access_manage','管理角色与账号']]}
 ];
 var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.items.forEach(function(it){ a.push(it[0]); }); }); return a; })();
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261228i';
+var APP_VERSION = 'v20261229a';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -6000,7 +6000,7 @@ function showApp(user) {
   loadThirdParty();   // 加载第三方系统账号管理（localStorage + 云端 thirdparty.json）
   loadITOps();        // 加载 IT运维清单（localStorage + 同域 itops.json）
   loadAccountsConfig(); // 加载角色与账号权限配置（localStorage + 同域 accounts.json）
-  loadMails();          // 加载邮件分类标记（localStorage + 同域 mails.json）
+  loadMails();          // 加载邮件监控（localStorage + 同域 mails.json）
   applySidebarState();
   startAutoSync(); // 每30秒自动检查云端更新
 }
@@ -7942,7 +7942,7 @@ function acPushToGitHub(){
     });
 }
 
-// ===== 邮件分类标记：IMAP 自动收取 + 关键词自动分类 + 人工标记 =====
+// ===== 邮件监控：IMAP 自动收取 + 关键词自动分类 + 人工标记 =====
 var MAILS_KEY = 'ledger_mails';
 var MAILS_SHA = null;
 var MAILS_DIRTY = false;
@@ -8138,7 +8138,7 @@ function mlPushToGitHub(callback){
   if(!GH_TOKEN){ if(callback) callback(false); return; }
   var b64;
   try{ b64 = utf8ToBase64(JSON.stringify(mails)+'\n'); }catch(e){ if(callback) callback(false); return; }
-  var payload = {message:'chore: 更新邮件分类标记', content:b64};
+  var payload = {message:'chore: 更新邮件监控', content:b64};
   if(MAILS_SHA) payload.sha = MAILS_SHA;
   function doPut(){
     return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/mails.json',{
@@ -8471,7 +8471,7 @@ function mlExportCSV(){
   rows.forEach(function(r){ lines.push([r.date,mlRecvType(r)==='收件'?'发给我的':(mlRecvType(r)==='抄送'?'抄给我的':'群组/其他'),r.category,r.status,r.subject,r.from,r.snippet,r.tag,r.note,r.star?'★':'',r._dup_count||1,(r._dup_dates||[]).join('、')].map(esc).join(',')); });
   var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='邮件分类标记_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  a.download='邮件监控_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
   showToast('导出 '+rows.length+' 封','success');
 }
