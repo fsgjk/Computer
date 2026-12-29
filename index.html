@@ -429,7 +429,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229b</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229c</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -452,7 +452,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件监控"><span class="nav-ico">📧</span><span class="nav-txt">邮件监控</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261229b</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261229c</div>
 </aside>
 
 <div class="main-col">
@@ -5336,7 +5336,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261229b';
+var APP_VERSION = 'v20261229c';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -8513,16 +8513,46 @@ function mlTriggerFetch(){
   showToast('正在提交收取任务...','info');
   // 先把本地人工标记推送云端，保证 Actions 合并时读到最新标记
   mlPushToGitHub(function(){
+    var readAt=new Date().toISOString();
     fetch('https://api.github.com/repos/'+GH_REPO+'/dispatches',{
       method:'POST',
       headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},
       body:JSON.stringify({event_type:'fetch-mails'})
     }).then(function(r){
-      if(r.status===204||r.ok){ showToast('已触发邮件收取，约 1 分钟后点「刷新列表」查看','success'); }
-      else if(r.status===403){ showToast('触发权限不足，请到 GitHub Actions 页面手动运行「读取邮件并更新分类列表」','error'); }
-      else { showToast('收取触发失败（HTTP '+r.status+'），请检查 GitHub Actions 配置','error'); }
+      if(r.status===204||r.ok){
+        showToast('已提交收取任务，正在等待同步结果（约 1~2 分钟）...','success');
+        mlWaitCloudUpdate(readAt);
+      }
+      else {
+        showToast('收取触发失败（HTTP '+r.status+'），请检查 GitHub Actions / 工作流配置','error');
+      }
     }).catch(function(){ showToast('无法连接 GitHub，请稍后重试或等待定时任务','error'); });
   });
+}
+// 触发后轮询云端 mails.json：一旦 SHA 变化就自动刷新列表并提示结果
+function mlWaitCloudUpdate(sinceIso){
+  if(!GH_TOKEN){ return; }
+  var tries=0, max=20;   // 20 × 6s ≈ 2 分钟
+  var baseline = MAILS_SHA || '';
+  function tick(){
+    tries++;
+    fetch('https://api.github.com/repos/'+GH_REPO+'/contents/mails.json?ref=main&t='+Date.now(),{
+      headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}
+    }).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(info){
+        if(info && info.sha && info.sha!==baseline){
+          MAILS_SHA=info.sha;
+          mlLoadFromOrigin().then(function(){
+            showToast('收取完成，邮件列表已刷新（'+mails.length+' 封）','success');
+          });
+          return;
+        }
+        if(tries<max){ setTimeout(tick, 6000); }
+        else { showToast('收取任务已提交但暂未完成同步，稍后点「↻ 刷新列表」查看；若长时间无变化请检查 GitHub Actions 是否可运行','info'); }
+      })
+      .catch(function(){ if(tries<max) setTimeout(tick, 6000); else showToast('无法确认收取结果，请稍后点「↻ 刷新列表」查看','error'); });
+  }
+  setTimeout(tick, 5000);
 }
 function mlToggleRules(){
   mlRulesOpen=!mlRulesOpen;
