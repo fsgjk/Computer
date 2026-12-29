@@ -22,7 +22,8 @@
         "io_del": true,
         "io_export": true,
         "view_logs": true,
-        "access_manage": true
+        "access_manage": true,
+        "view_sync": true
       }
     },
     {
@@ -46,7 +47,8 @@
         "io_del": true,
         "io_export": true,
         "view_logs": false,
-        "access_manage": false
+        "access_manage": false,
+        "view_sync": false
       }
     },
     {
@@ -70,7 +72,8 @@
         "io_del": false,
         "io_export": false,
         "view_logs": false,
-        "access_manage": false
+        "access_manage": false,
+        "view_sync": false
       }
     }
   ],
