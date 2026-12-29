@@ -429,7 +429,7 @@ a:hover{color:var(--primary-600)}
 <div class="app-wrap" id="appWrap">
 <!-- Header -->
 <header class="header">
-<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229c</span></h1>
+<h1>上海外服门诊部运管系统 <span id="headerVersion" style="font-size:10px;opacity:0.6">v20261229d</span></h1>
 <div class="header-spacer"></div>
 <span id="syncStatus" style="font-size:11px;opacity:0.85;margin-right:12px"></span>
 <div class="header-user">
@@ -452,7 +452,7 @@ a:hover{color:var(--primary-600)}
     <a class="nav-item" data-view="mails" onclick="switchView('mails')" title="邮件监控"><span class="nav-ico">📧</span><span class="nav-txt">邮件监控</span></a>
   </nav>
   <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="收起/展开菜单"><span class="ico">«</span><span class="label">收起菜单</span></button>
-  <div class="sidebar-foot" id="sidebarVersion">v20261229c</div>
+  <div class="sidebar-foot" id="sidebarVersion">v20261229d</div>
 </aside>
 
 <div class="main-col">
@@ -5336,7 +5336,7 @@ var AC_ALL_PERMS = (function(){ var a=[]; AC_PERM_GROUPS.forEach(function(g){ g.
 var TOKEN_KEY = 'ledger_login_v5';
 var GH_REPO = 'fsgjk/Computer';
 // 版本号规则：vYYYYMMDD + 字母（同一天多次更新按 a→b→c 递增，跨天重置为 a）；每次系统更新必须同步递增
-var APP_VERSION = 'v20261229c';
+var APP_VERSION = 'v20261229d';
 (function(){
   var hv=document.getElementById('headerVersion'), sv=document.getElementById('sidebarVersion');
   if(hv) hv.textContent=APP_VERSION;
@@ -5994,15 +5994,22 @@ function doLogin() {
   var p = document.getElementById('loginPass').value;
   var err = document.getElementById('loginError');
   if(!u||!p) { err.textContent='请输入用户名和密码'; return; }
-  try {
-    var hash = sha256(p);
-    var user = USERS[u];
-    if(!user || user.enabled===false || user.pwd !== hash) { err.textContent='用户名或密码错误'; return; }
-    LOGIN_USER = {username:u, name:user.name, role:user.role};
-    // 安全：只记住用户名用于回填，不持久化任何密码/哈希，避免拿到本地存储即可登录
-    localStorage.setItem(TOKEN_KEY, JSON.stringify({u:u}));
-    showApp(user);
-  } catch(e) { err.textContent='登录出错，请重试'; }
+  err.textContent='正在校验账号...';
+  // 登录前先确保已从同域 accounts.json / 本地缓存加载最新的账号配置（含页面新增的账号）
+  acEnsureLoaded().then(function(){
+    try {
+      var hash = sha256(p);
+      var user = acFindUser(u);
+      if(!user || user.enabled===false || String(user.pwd||'').toLowerCase() !== hash) {
+        err.textContent='用户名或密码错误'; return;
+      }
+      err.textContent='';
+      LOGIN_USER = {username:u, name:user.name, role:user.role};
+      // 安全：只记住用户名用于回填，不持久化任何密码/哈希，避免拿到本地存储即可登录
+      localStorage.setItem(TOKEN_KEY, JSON.stringify({u:u}));
+      showApp(user);
+    } catch(e) { err.textContent='登录出错，请重试'; }
+  }).catch(function(){ err.textContent='登录出错，请重试'; });
 }
 
 function showApp(user) {
@@ -7720,6 +7727,40 @@ function acSyncUsers(){
   });
   try{ var s=localStorage.getItem(TOKEN_KEY); if(s){ var o=JSON.parse(s); if(o&&o.u&&USERS[o.u]) document.getElementById('loginUser').value=o.u; } }catch(e){}
 }
+function acFindUser(u){
+  var a=(ACCOUNTS.users||[]).find(function(x){ return x.username===u; });
+  if(a) return {pwd:a.pwd, name:a.name, role:a.role, enabled:a.enabled!==false};
+  return USERS[u] || null;
+}
+var ACCOUNTS_LOAD_PROMISE = null;
+function acAccountsDirty(){
+  try{ return localStorage.getItem('ledger_accounts_dirty')==='1'; }catch(e){ return false; }
+}
+// 登录前/页面加载即预加载账号配置：同域 accounts.json 为权威来源，本地有未同步改动时保留本地
+function acEnsureLoaded(){
+  if(ACCOUNTS_LOAD_PROMISE) return ACCOUNTS_LOAD_PROMISE;
+  ACCOUNTS_LOAD_PROMISE = fetch('./accounts.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(cfg){
+      if(cfg && Array.isArray(cfg.roles) && cfg.roles.length && Array.isArray(cfg.users)){
+        if(!acAccountsDirty()){
+          ACCOUNTS=cfg;
+          try{ localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS)); }catch(e){}
+        }
+      }
+      return ACCOUNTS;
+    })
+    .catch(function(){
+      try{
+        var s=localStorage.getItem(ACCOUNTS_KEY);
+        if(s){ var o=JSON.parse(s); if(o&&Array.isArray(o.users)) ACCOUNTS=o; }
+      }catch(e){}
+      return ACCOUNTS;
+    })
+    .then(function(){ acSyncUsers(); return ACCOUNTS; });
+  return ACCOUNTS_LOAD_PROMISE;
+}
+acEnsureLoaded();
 function acApplyMenuPerms(){
   document.querySelectorAll('.sidebar .nav-item').forEach(function(a){
     var v=a.getAttribute('data-view');
@@ -7919,14 +7960,7 @@ function acLoadConfigFromOrigin(){
     }).catch(function(){});
 }
 function loadAccountsConfig(){
-  var hasLocal=false;
-  try{
-    var s=localStorage.getItem(ACCOUNTS_KEY);
-    if(s){ var o=JSON.parse(s); if(o&&Array.isArray(o.roles)&&o.roles.length&&Array.isArray(o.users)){ ACCOUNTS=o; hasLocal=true; } }
-  }catch(e){}
-  acSyncUsers();
-  if(!hasLocal) acLoadConfigFromOrigin();
-  else acRenderAll();
+  acEnsureLoaded().then(function(){ acRenderAll(); });
   acSyncFromCloud();
 }
 function acSyncFromCloud(){
@@ -7939,7 +7973,10 @@ function acSyncFromCloud(){
 }
 function acSaveConfig(){
   ACCOUNTS_DIRTY=true;
-  localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS));
+  try{
+    localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS));
+    localStorage.setItem('ledger_accounts_dirty','1');
+  }catch(e){}
   acSyncUsers(); acRenderAll();
   acPushToGitHub();
 }
@@ -7949,16 +7986,35 @@ function acPushToGitHub(){
   try{ b64=utf8ToBase64(JSON.stringify(ACCOUNTS,null,2)+'\n'); }catch(e){ return; }
   var payload={message:'chore: 更新角色与账号权限配置',content:b64};
   if(ACCOUNTS_SHA) payload.sha=ACCOUNTS_SHA;
+  function acClearDirty(){ try{ localStorage.removeItem('ledger_accounts_dirty'); }catch(e){} ACCOUNTS_DIRTY=false; }
   fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json',{
     method:'PUT',headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(payload)
   }).then(function(r){ if(r.status===200||r.status===201) return r.json(); if(r.status===422){ var e=new Error('conflict'); e.conflict=true; throw e; } throw new Error('HTTP '+r.status); })
-    .then(function(j){ try{ ACCOUNTS_SHA=j.content.sha; }catch(e){} ACCOUNTS_DIRTY=false; })
+    .then(function(j){ try{ ACCOUNTS_SHA=j.content.sha; }catch(e){} acClearDirty(); })
     .catch(function(){
       if(!ACCOUNTS_SHA) return;
       fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json?ref=main',{headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json'}})
         .then(function(r){ return r.json(); })
-        .then(function(info){ ACCOUNTS_SHA=info.sha; payload.sha=ACCOUNTS_SHA; return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json',{method:'PUT',headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(payload)}); })
-        .then(function(r){ if(r.ok) ACCOUNTS_DIRTY=false; })
+        .then(function(info){
+          ACCOUNTS_SHA=info.sha; payload.sha=ACCOUNTS_SHA;
+          // 冲突时合并云端已有的账号/角色，避免多人新增时互相覆盖
+          try{
+            var cloud=JSON.parse(base64ToUtf8((info.content||'').replace(/\s/g,'')));
+            if(cloud && Array.isArray(cloud.users)){
+              var hu={}; (ACCOUNTS.users||[]).forEach(function(u){ hu[u.username]=true; });
+              cloud.users.forEach(function(u){ if(!hu[u.username]) ACCOUNTS.users.push(u); });
+            }
+            if(cloud && Array.isArray(cloud.roles)){
+              var hr={}; (ACCOUNTS.roles||[]).forEach(function(r){ hr[r.id]=true; });
+              cloud.roles.forEach(function(r){ if(!hr[r.id]) ACCOUNTS.roles.push(r); });
+            }
+            acSyncUsers();
+            try{ localStorage.setItem(ACCOUNTS_KEY,JSON.stringify(ACCOUNTS)); }catch(e){}
+            payload.content=utf8ToBase64(JSON.stringify(ACCOUNTS,null,2)+'\n');
+          }catch(e){}
+          return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/accounts.json',{method:'PUT',headers:{'Authorization':'token '+GH_TOKEN,'Accept':'application/vnd.github.v3+json','Content-Type':'application/json'},body:JSON.stringify(payload)});
+        })
+        .then(function(r){ if(r.ok) acClearDirty(); })
         .catch(function(){});
     });
 }
